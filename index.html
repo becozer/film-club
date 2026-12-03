@@ -37,9 +37,6 @@
         .hall-card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
         .loader { border: 4px solid #f3f3f3; border-top: 4px solid #1a1a1a; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 50px auto; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        
-        .avatar-poster { background: linear-gradient(to bottom, #f3f4f6, #e5e7eb); display: flex; align-items: flex-end; justify-content: center; }
-        .avatar-poster img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
         .header-avatar-card { width: 48px; height: 64px; border-radius: 8px; overflow: hidden; background: #f3f4f6; border: 1px solid #e5e5e5; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
         .header-avatar-card:hover { transform: translateY(-2px) scale(1.05); border-color: #1a1a1a; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
         .header-avatar-card img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
@@ -53,7 +50,6 @@
 </div>
 
 <div id="app-content">
-    <!-- ЭКРАН ЛОГИНА -->
     <div id="login-screen" class="hidden items-center justify-center min-h-[85vh]">
         <div class="bg-white/80 backdrop-blur-md p-10 border border-gray-200 w-full max-w-md shadow-xl rounded-2xl">
             <div class="text-center mb-10">
@@ -75,7 +71,6 @@
         </div>
     </div>
 
-    <!-- ОСНОВНОЙ ЭКРАН -->
     <div id="app-screen" class="hidden w-full max-w-none px-2 md:px-8">
         <header class="flex flex-col md:flex-row justify-between items-center mb-12 pb-6 border-b border-gray-300/60 gap-4">
             <h1 onclick="showTab('home')" class="text-3xl font-bold tracking-tight cursor-pointer serif-font hover:opacity-70 transition">Киноклуб</h1>
@@ -92,7 +87,6 @@
             </div>
         </header>
 
-        <!-- ВКЛАДКА: ГЛАВНАЯ -->
         <div id="tab-home" class="hidden">
             <div class="flex justify-between items-end mb-8 px-4">
                 <div>
@@ -129,7 +123,6 @@
                     <tbody id="home-table-body"></tbody>
                 </table>
             </div>
-            <!-- КОЛЕСО -->
             <div class="mt-20 mb-12 border-t border-gray-300/60 pt-12 text-center">
                 <div class="flex justify-between items-center mb-8 px-4 max-w-2xl mx-auto">
                     <div class="text-left">
@@ -149,7 +142,6 @@
                     <p id="spin-result" class="mt-4 text-lg font-bold hidden"></p>
                 </div>
             </div>
-            <!-- МАСТХЕВ -->
             <div id="hall-of-fame" class="mt-20 border-t border-gray-300/60 pt-12">
                 <div class="flex justify-between items-end mb-8 px-4">
                     <div><h2 class="text-4xl font-bold mb-2 flex items-center gap-3">МАСТХЕВ <i data-lucide="trophy" class="w-8 h-8 text-[#cbb26a]"></i></h2><p class="text-gray-500 serif-font italic text-lg">Топ режиссёров по среднему баллу участников</p></div>
@@ -159,10 +151,8 @@
             </div>
         </div>
 
-        <!-- ВКЛАДКА: ЛИЧНЫЙ КАБИНЕТ -->
         <div id="tab-profile" class="hidden">
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-12 px-4">
-                <!-- ЛЕВАЯ КОЛОНКА: КАРТОЧКА -->
                 <div class="space-y-12 lg:col-span-1">
                     <div class="text-center lg:text-left">
                         <div class="relative w-full rounded-2xl overflow-hidden bg-gradient-to-b from-gray-100 to-gray-200 border border-gray-200 shadow-lg mb-6 flex items-end justify-center" style="min-height: 400px; max-height: 500px;">
@@ -182,7 +172,6 @@
                     </div>
                 </div>
 
-                <!-- ПРАВАЯ КОЛОНКА: КОНТЕНТ -->
                 <div class="lg:col-span-3 space-y-12">
                     <div id="user-comments-section">
                         <h3 class="text-2xl font-bold mb-6">Мнения о фильмах</h3>
@@ -231,7 +220,6 @@
     </div>
 </div>
 
-<!-- МОДАЛКИ -->
 <div id="rating-modal" class="modal" onclick="closeRatingModal(event)">
     <div class="bg-white p-8 max-w-sm w-full mx-4 border border-gray-200 shadow-2xl rounded-2xl text-center" onclick="event.stopPropagation()">
         <h3 id="rating-modal-title" class="text-xl font-bold mb-1">Оценка</h3>
@@ -280,66 +268,14 @@ let wheelRotation = 0;
 let ratingContext = { sessionId: null, userId: null, filmKey: null, currentVal: 5 };
 let linkContext = { sessionId: null };
 
-const RU_NAMES = {
-    'kirill': 'Кирилл', 'snezhana': 'Снежана', 'karina': 'Карина', 'german': 'Герман',
-    'alex': 'Алексей', 'alexey': 'Алексей', 'lilya': 'Лиля', 'lilia': 'Лиля', 'lily': 'Лиля',
-    'yura': 'Юра', 'yuri': 'Юра', 'yuriy': 'Юра', 'pasha': 'Паша', 'pavel': 'Паша', 'egor': 'Егор'
-};
-
-const AVATAR_MAP = {
-    'kirill': './avatars/kirill.png', 'snezhana': './avatars/snezhana.png', 'karina': './avatars/karina.png',
-    'german': './avatars/german.png', 'alex': './avatars/alex.png', 'alexey': './avatars/alex.png',
-    'lilya': './avatars/lilya.png', 'lilia': './avatars/lilya.png', 'lily': './avatars/lilya.png',
-    'yura': './avatars/yura.png', 'yuri': './avatars/yura.png', 'yuriy': './avatars/yura.png',
-    'pasha': './avatars/pasha.png', 'pavel': './avatars/pasha.png', 'egor': './avatars/egor.png'
-};
-
-const DIRECTOR_INFO = {
-    'Фриц Ланг': 'Немецкий экспрессионизм, нуар. Классик, оказал огромное влияние на жанр триллера.',
-    'Фридрих Вильгельм Мурнау': 'Немецкий экспрессионизм. Один из самых визуально изысканных режиссёров немого кино.',
-    'Федерико Феллини': 'Итальянский неореализм, сюрреализм. 4 премии «Оскар». Маэстро авторского кино.',
-    'Андрей Тарковский': 'Поэтическое кино, философский реализм. «Зеркало», «Сталкер».',
-    'Стэнли Кубрик': 'Педант, перфекционист. Работал во всех жанрах от научной фантастики до ужасов.',
-    'Акира Куросава': 'Японская классика, самурайское кино, драма. «Семь самураев».',
-    'Альфред Хичкок': 'Король саспенса. Номинант на Оскар, мастер психологического триллера.',
-    'Чарли Чаплин': 'Немая комедия, трагикомедия. «Бродяга». Легенда мирового кино.',
-    'Билли Уайлдер': 'Нуар, комедия, драма. 6 премий «Оскар». «В джазе только девушки».',
-    'Кристофер Нолан': 'Блокбастеры, научная фантастика, нелинейное повествование. «Начало», «Интерстеллар».',
-    'Квентин Тарантино': 'Постмодернизм, криминал, диалоги. 2 премии «Оскар» за сценарий.',
-    'Жан-Люк Годар': 'Французская новая волна. Мастер монтажа. «На последнем дыхании».',
-    'Ингмар Бергман': 'Скандинавская драма, экзистенциализм. 3 премии «Оскар». «Персона».',
-    'Ларс фон Триер': 'Догма-95, скандинавская драма. Скандальный и радикальный.',
-    'Дэвид Линч': 'Сюрреализм, нео-нуар. «Твин Пикс», «Малхолланд Драйв».',
-    'Педро Альмодовар': 'Испанская драма, мелодрама. 2 премии «Оскар».',
-    'Мартин Скорсезе': 'Криминальная драма, гангстерское кино. «Таксист», «Славные парни».',
-    'Вонг Карвай': 'Гонконгское кино, романтизм, операторская работа. «Любовное настроение».',
-    'Пак Чхан Ук': 'Корейский триллер, отмщение. «Олдбой». Гран-при Канн.',
-    'Пон Джун Хо': 'Корейская драма, сатира. «Паразиты» — Оскар за лучший фильм.',
-    'Аббас Киаростами': 'Иранская новая волна, поэтическое кино, минимализм. «Вкус вишни».',
-    'Райнер Вернер Фассбиндер': 'Немецкий новый кинематограф. Плодовитый, радикальный, театральный.',
-    'Сергей Эйзенштейн': 'Советский монтаж. «Броненосец Потёмкин». Теоретик кино.'
-};
+const RU_NAMES = { 'kirill': 'Кирилл', 'snezhana': 'Снежана', 'karina': 'Карина', 'german': 'Герман', 'alex': 'Алексей', 'alexey': 'Алексей', 'lilya': 'Лиля', 'lilia': 'Лиля', 'lily': 'Лиля', 'yura': 'Юра', 'yuri': 'Юра', 'yuriy': 'Юра', 'pasha': 'Паша', 'pavel': 'Паша', 'egor': 'Егор' };
+const AVATAR_MAP = { 'kirill': './avatars/kirill.png', 'snezhana': './avatars/snezhana.png', 'karina': './avatars/karina.png', 'german': './avatars/german.png', 'alex': './avatars/alex.png', 'alexey': './avatars/alex.png', 'lilya': './avatars/lilya.png', 'lilia': './avatars/lilya.png', 'lily': './avatars/lilya.png', 'yura': './avatars/yura.png', 'yuri': './avatars/yura.png', 'yuriy': './avatars/yura.png', 'pasha': './avatars/pasha.png', 'pavel': './avatars/pasha.png', 'egor': './avatars/egor.png' };
+const DIRECTOR_INFO = { 'Фриц Ланг': 'Немецкий экспрессионизм, нуар. Классик, оказал огромное влияние на жанр триллера.', 'Фридрих Вильгельм Мурнау': 'Немецкий экспрессионизм. Один из самых визуально изысканных режиссёров немого кино.', 'Федерико Феллини': 'Итальянский неореализм, сюрреализм. 4 премии «Оскар». Маэстро авторского кино.', 'Андрей Тарковский': 'Поэтическое кино, философский реализм. «Зеркало», «Сталкер».', 'Стэнли Кубрик': 'Педант, перфекционист. Работал во всех жанрах от научной фантастики до ужасов.', 'Акира Куросава': 'Японская классика, самурайское кино, драма. «Семь самураев».', 'Альфред Хичкок': 'Король саспенса. Номинант на Оскар, мастер психологического триллера.', 'Чарли Чаплин': 'Немая комедия, трагикомедия. «Бродяга». Легенда мирового кино.', 'Билли Уайлдер': 'Нуар, комедия, драма. 6 премий «Оскар». «В джазе только девушки».', 'Кристофер Нолан': 'Блокбастеры, научная фантастика, нелинейное повествование. «Начало», «Интерстеллар».', 'Квентин Тарантино': 'Постмодернизм, криминал, диалоги. 2 премии «Оскар» за сценарий.', 'Жан-Люк Годар': 'Французская новая волна. Мастер монтажа. «На последнем дыхании».', 'Ингмар Бергман': 'Скандинавская драма, экзистенциализм. 3 премии «Оскар». «Персона».', 'Ларс фон Триер': 'Догма-95, скандинавская драма. Скандальный и радикальный.', 'Дэвид Линч': 'Сюрреализм, нео-нуар. «Твин Пикс», «Малхолланд Драйв».', 'Педро Альмодовар': 'Испанская драма, мелодрама. 2 премии «Оскар».', 'Мартин Скорсезе': 'Криминальная драма, гангстерское кино. «Таксист», «Славные парни».', 'Вонг Карвай': 'Гонконгское кино, романтизм, операторская работа. «Любовное настроение».', 'Пак Чхан Ук': 'Корейский триллер, отмщение. «Олдбой». Гран-при Канн.', 'Пон Джун Хо': 'Корейская драма, сатира. «Паразиты» — Оскар за лучший фильм.', 'Аббас Киаростами': 'Иранская новая волна, поэтическое кино, минимализм. «Вкус вишни».', 'Райнер Вернер Фассбиндер': 'Немецкий новый кинематограф. Плодовитый, радикальный, театральный.', 'Сергей Эйзенштейн': 'Советский монтаж. «Броненосец Потёмкин». Теоретик кино.' };
 
 function getDirectorInfo(name) { return DIRECTOR_INFO[name] || null; }
-
-function getRuName(username) {
-    if (!username) return 'Неизвестный';
-    const login = username.split('@')[0].toLowerCase();
-    return RU_NAMES[login] || login.charAt(0).toUpperCase() + login.slice(1);
-}
-
-function getAvatarUrl(username) {
-    if (!username) return null;
-    const login = username.split('@')[0].toLowerCase();
-    return AVATAR_MAP[login] || null;
-}
-
-function getHeaderAvatarHtml(user) {
-    const url = getAvatarUrl(user.username);
-    if (url) return `<img src="${url}" alt="${getRuName(user.username)}">`;
-    return `<div class="w-full h-full flex items-center justify-center text-2xl bg-gray-100">${user.avatar || '👤'}</div>`;
-}
-
+function getRuName(username) { if (!username) return 'Неизвестный'; const login = username.split('@')[0].toLowerCase(); return RU_NAMES[login] || login.charAt(0).toUpperCase() + login.slice(1); }
+function getAvatarUrl(username) { if (!username) return null; const login = username.split('@')[0].toLowerCase(); return AVATAR_MAP[login] || null; }
+function getHeaderAvatarHtml(user) { const url = getAvatarUrl(user.username); if (url) return `<img src="${url}" alt="${getRuName(user.username)}">`; return `<div class="w-full h-full flex items-center justify-center text-2xl bg-gray-100">${user.avatar || '👤'}</div>`; }
 function safeLucide() { if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons(); }
 
 async function loadData() {
@@ -408,7 +344,6 @@ function showTab(tab, targetUserId = null) {
     }
 }
 
-// ================= ГЛАВНАЯ ТАБЛИЦА =================
 function renderHome() {
     const theadUsers = document.getElementById('th-users'); const tbody = document.getElementById('home-table-body');
     let thHtml = '<div class="flex justify-center gap-2">';
@@ -426,8 +361,7 @@ function renderHome() {
         const director = appData.directors.find(d => d.id === session.director_id);
         if (!director) return;
         
-        const deleteBtn = currentUser.role === 'admin' 
-            ? `<button onclick="deleteSession(${session.id})" class="text-red-400 hover:text-red-600 p-1 rounded hover:bg-red-50 transition ml-2" title="Удалить"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '';
+        const deleteBtn = currentUser.role === 'admin' ? `<button onclick="deleteSession(${session.id})" class="text-red-400 hover:text-red-600 p-1 rounded hover:bg-red-50 transition ml-2" title="Удалить"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '';
 
         if (!session.film1) {
             let html = `<tr class="table-row"><td class="py-6 px-6"><div class="flex justify-between items-start"><div class="font-bold text-2xl">${director.name}</div>${deleteBtn}</div><div class="text-sm text-gray-500 italic mb-2">${director.decade}</div><div class="text-sm text-yellow-600 font-medium italic">Ожидает выбора фильмов...</div>${currentUser.role === 'admin' ? `<button onclick="openEditFilms(${session.id})" class="mt-3 text-xs border border-black px-3 py-1.5 hover:bg-black hover:text-white transition rounded-lg">Вписать фильмы</button>` : ''}</td><td class="py-6 px-2 border-l border-gray-200 text-center text-gray-400 italic text-sm">—</td><td class="py-6 px-4 border-l border-gray-200 text-center text-gray-400 italic text-sm">—</td><td class="py-6 px-4 text-center text-gray-400 italic text-sm">—</td><td class="py-6 px-6 text-center text-gray-400 italic text-sm bg-gray-50">—</td><td class="py-6 px-6 text-center border-l border-gray-200">—</td></tr>`;
@@ -447,7 +381,6 @@ function renderHome() {
         appData.users.forEach(u => {
             const userRating = session.ratings[u.id] || { f1: null, f2: null };
             const hasComment = session.comments[u.id] && (session.comments[u.id].f1 || session.comments[u.id].f2);
-            
             userScoresHtml += `<div class="w-20 flex flex-col items-center gap-2">
                 <div class="flex flex-col gap-1 items-center">
                     ${u.id === currentUser.id
@@ -470,21 +403,6 @@ function renderHome() {
     safeLucide();
 }
 
-// ================= МОДАЛКА ОЦЕНОК =================
-function openRatingModal(sessionId, userId, filmKey) {
-    ratingContext.sessionId = sessionId; ratingContext.userId = userId; ratingContext.filmKey = filmKey;
-    const session = appData.sessions.find(s => s.id === sessionId);
-    const filmTitle = filmKey === 'f1' ? (session.film1 || 'Фильм 1') : (session.film2 || 'Фильм 2');
-    const currentVal = session.ratings[userId] && session.ratings[userId][filmKey] ? session.ratings[userId][filmKey] : 5;
-    ratingContext.currentVal = currentVal;
-    document.getElementById('rating-modal-title').innerText = filmKey === 'f1' ? 'Фильм 1' : 'Фильм 2';
-    document.getElementById('rating-modal-film').innerText = filmTitle;
-    document.getElementById('rating-slider').value = currentVal;
-    document.getElementById('rating-display').innerText = currentVal;
-    document.getElementById('rating-modal').classList.add('active');
-}
-
-// ================= ОСТАЛЬНЫЕ ФУНКЦИИ =================
 function renderHallOfFame() {
     const directorStats = appData.directors.map(dir => {
         const dirSessions = appData.sessions.filter(s => s.director_id === dir.id && s.film1);
@@ -549,12 +467,12 @@ function openComments(sessionId, userId) {
 function closeCommentModal(e) { if (e && e.target !== e.currentTarget) return; document.getElementById('comment-modal').classList.remove('active'); }
 
 async function openEditFilms(sessionId) {
-    if (currentUser.role !== 'admin') return; // Защита
+    if (currentUser.role !== 'admin') return;
     const session = appData.sessions.find(s => s.id === sessionId); const film1 = prompt("Введите первый фильм:", session.film1 || ''); if (film1 === null) return; const film2 = prompt("Введите второй фильм:", session.film2 || ''); if (film2 === null) return; await sb.from('sessions').update({ film1: film1, film2: film2 }).eq('id', sessionId); await loadData(); renderHome();
 }
 
 async function deleteSession(sessionId) {
-    if (currentUser.role !== 'admin') return; // Защита
+    if (currentUser.role !== 'admin') return;
     if (!confirm('Удалить эту встречу?')) return;
     const session = appData.sessions.find(s => s.id === sessionId);
     await sb.from('ratings').delete().eq('session_id', sessionId);
@@ -565,7 +483,7 @@ async function deleteSession(sessionId) {
 }
 
 async function resetWheelBookings() {
-    if (currentUser.role !== 'admin') return; // Защита
+    if (currentUser.role !== 'admin') return;
     if (!confirm('Сбросить ВСЕ активные брони?')) return;
     const usedDirectors = appData.sessions.map(s => s.director_id);
     const bookedDirectors = appData.directors.filter(d => d.booked_by !== null && !usedDirectors.includes(d.id));
