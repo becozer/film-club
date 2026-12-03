@@ -334,8 +334,7 @@ const DIRECTOR_INFO = {
     'Пон Джун Хо': 'Корейская драма, сатира. «Паразиты» — Оскар за лучший фильм.',
     'Аббас Киаростами': 'Иранская новая волна, поэтическое кино, минимализм. «Вкус вишни».',
     'Райнер Вернер Фассбиндер': 'Немецкий новый кинематограф. Плодовитый, радикальный, театральный.',
-    'Сергей Эйзенштейн': 'Советский монтаж. «Броненосец Потёмкин». Теоретик кино.',
-    'Альфред Хичкок': 'Король саспенса. Номинант на Оскар, мастер психологического триллера.'
+    'Сергей Эйзенштейн': 'Советский монтаж. «Броненосец Потёмкин». Теоретик кино.'
 };
 
 function getDirectorInfo(name) {
@@ -456,7 +455,6 @@ function renderHome() {
         const director = appData.directors.find(d => d.id === session.director_id);
         if (!director) return;
         
-        // Кнопка удаления (только для админа)
         const deleteBtn = currentUser.role === 'admin' 
             ? `<button onclick="deleteSession(${session.id})" class="text-red-400 hover:text-red-600 p-1 rounded hover:bg-red-50 transition ml-2" title="Удалить встречу"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` 
             : '';
@@ -479,10 +477,15 @@ function renderHome() {
         appData.users.forEach(u => {
             const userRating = session.ratings[u.id] || { f1: null, f2: null };
             const hasComment = session.comments[u.id] && (session.comments[u.id].f1 || session.comments[u.id].f2);
+            
+            // ИСПРАВЛЕНО: используем encodeURIComponent для передачи названия фильма
+            const safeFilm1 = encodeURIComponent(session.film1 || '');
+            const safeFilm2 = encodeURIComponent(session.film2 || '');
+
             userScoresHtml += `<div class="w-20 flex flex-col items-center gap-2">
                 <div class="flex flex-col gap-1 items-center">
                     ${u.id === currentUser.id
-                        ? `<button onclick="openRatingModal(${session.id}, ${u.id}, 'f1', '${(session.film1 || '').replace(/'/g, "\\'")}')" class="rating-btn ${userRating.f1 ? 'rated' : 'empty'}">${userRating.f1 || '—'}</button><button onclick="openRatingModal(${session.id}, ${u.id}, 'f2', '${(session.film2 || '').replace(/'/g, "\\'")}')" class="rating-btn ${userRating.f2 ? 'rated' : 'empty'}">${userRating.f2 || '—'}</button>`
+                        ? `<button onclick="openRatingModal(${session.id}, ${u.id}, 'f1', decodeURIComponent('${safeFilm1}'))" class="rating-btn ${userRating.f1 ? 'rated' : 'empty'}">${userRating.f1 || '—'}</button><button onclick="openRatingModal(${session.id}, ${u.id}, 'f2', decodeURIComponent('${safeFilm2}'))" class="rating-btn ${userRating.f2 ? 'rated' : 'empty'}">${userRating.f2 || '—'}</button>`
                         : `<div class="text-base font-bold ${userRating.f1 ? 'text-black' : 'text-gray-300'}">${userRating.f1 || '—'}</div><div class="text-base font-bold ${userRating.f2 ? 'text-black' : 'text-gray-300'}">${userRating.f2 || '—'}</div>`}
                 </div>${hasComment ? `<button onclick="openComments(${session.id}, '${u.id}')" class="text-[10px] text-gray-400 hover:text-black underline decoration-gray-300 underline-offset-2 transition">коммент</button>` : ''}</div>`;
         });
@@ -603,14 +606,10 @@ async function deleteSession(sessionId) {
     if (!confirm('Вы уверены, что хотите удалить эту встречу? Оценки и комментарии тоже удалятся, а режиссёр вернётся в пул.')) return;
     const session = appData.sessions.find(s => s.id === sessionId);
     
-    // Сначала удаляем оценки и комментарии
     await sb.from('ratings').delete().eq('session_id', sessionId);
     await sb.from('comments').delete().eq('session_id', sessionId);
-    
-    // Удаляем саму сессию
     await sb.from('sessions').delete().eq('id', sessionId);
     
-    // Освобождаем режиссёра (снимаем бронь)
     if (session && session.director_id) {
         await sb.from('directors').update({ booked_by: null }).eq('id', session.director_id);
     }
@@ -688,11 +687,8 @@ async function renderProfile() {
             activeBookingContainer.innerHTML = `<div class="bg-gray-100 border border-gray-200 p-6 rounded-2xl flex items-center justify-between"><div><h4 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-1">Ваша бронь</h4><h3 class="text-lg font-medium text-gray-500">Нет активной брони</h3></div></div>`;
         }
 
-        // Заполняем селекты фильтров
         const seasonSelect = document.getElementById('book-season'); if (seasonSelect.options.length <= 1) { appData.seasons.forEach(s => { seasonSelect.innerHTML += `<option value="${s.id}">${s.title}</option>`; }); }
-        // Подсезоны теперь будут заполняться динамически в updateSubseasons()
 
-        // Рендерим текущий фильм
         const sortedSessions = [...appData.sessions].sort((a, b) => b.id - a.id);
         const currentSession = sortedSessions.find(s => s.film1);
         const currentDirector = currentSession ? appData.directors.find(d => d.id === currentSession.director_id) : null;
@@ -831,6 +827,7 @@ function filterDirectors() {
     pool.innerHTML = '';
     if (directors.length === 0) { pool.innerHTML = '<div class="text-sm text-gray-400 text-center py-4 italic">Ничего не найдено</div>'; return; }
     
+    // Добавлено описание режиссёров в списке фильтров
     directors.forEach(dir => {
         const info = getDirectorInfo(dir.name);
         const div = document.createElement('div'); 
