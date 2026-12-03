@@ -9,8 +9,9 @@ let wheelRotation = 0;
 let ratingContext = { sessionId: null, userId: null, filmKey: null };
 let linkContext = { sessionId: null };
 
-const RU_NAMES = { 'kirill': 'Кирилл', 'snezhana': 'Снежана', 'karina': 'Карина', 'german': 'Герман', 'alex': 'Алексей', 'alexey': 'Алексей', 'lilya': 'Лиля', 'lilia': 'Лиля', 'lily': 'Лиля', 'yura': 'Юра', 'yuri': 'Юра', 'yuriy': 'Юра', 'pasha': 'Паша', 'pavel': 'Паша', 'egor': 'Егор' };
-const AVATAR_MAP = { 'kirill': './avatars/kirill.png', 'snezhana': './avatars/snezhana.png', 'karina': './avatars/karina.png', 'german': './avatars/german.png', 'alex': './avatars/alex.png', 'alexey': './avatars/alex.png', 'lilya': './avatars/lilya.png', 'lilia': './avatars/lilya.png', 'lily': './avatars/lilya.png', 'yura': './avatars/yura.png', 'yuri': './avatars/yura.png', 'yuriy': './avatars/yura.png', 'pasha': './avatars/pasha.png', 'pavel': './avatars/pasha.png', 'egor': './avatars/egor.png' };
+// Обновил словарь: добавил 'jura' на всякий случай
+const RU_NAMES = { 'kirill': 'Кирилл', 'snezhana': 'Снежана', 'karina': 'Карина', 'german': 'Герман', 'alex': 'Алексей', 'alexey': 'Алексей', 'lilya': 'Лиля', 'lilia': 'Лиля', 'lily': 'Лиля', 'yura': 'Юра', 'yuri': 'Юра', 'yuriy': 'Юра', 'jura': 'Юра', 'pasha': 'Паша', 'pavel': 'Паша', 'egor': 'Егор' };
+const AVATAR_MAP = { 'kirill': './avatars/kirill.png', 'snezhana': './avatars/snezhana.png', 'karina': './avatars/karina.png', 'german': './avatars/german.png', 'alex': './avatars/alex.png', 'alexey': './avatars/alex.png', 'lilya': './avatars/lilya.png', 'lilia': './avatars/lilya.png', 'lily': './avatars/lilya.png', 'yura': './avatars/yura.png', 'yuri': './avatars/yura.png', 'yuriy': './avatars/yura.png', 'jura': './avatars/yura.png', 'pasha': './avatars/pasha.png', 'pavel': './avatars/pasha.png', 'egor': './avatars/egor.png' };
 const DIRECTOR_INFO = { 'Фриц Ланг': 'Немецкий экспрессионизм, нуар. Классик.', 'Фридрих Вильгельм Мурнау': 'Немецкий экспрессионизм. Изящный визуал.', 'Федерико Феллини': 'Итальянский неореализм, сюрреализм. 4 «Оскара».', 'Андрей Тарковский': 'Поэтическое кино, философский реализм.', 'Стэнли Кубрик': 'Педант, перфекционист. Все жанры.', 'Акира Куросава': 'Японская классика, самурайское кино.', 'Альфред Хичкок': 'Король саспенса.', 'Чарли Чаплин': 'Немая комедия, трагикомедия.', 'Билли Уайлдер': 'Нуар, комедия, драма. 6 «Оскаров».', 'Кристофер Нолан': 'Блокбастеры, нелинейность.', 'Квентин Тарантино': 'Постмодернизм, криминал.', 'Жан-Люк Годар': 'Французская новая волна.', 'Ингмар Бергман': 'Скандинавская драма, экзистенциализм.' };
 
 function getRuName(u) { if (!u) return 'Гость'; const l = u.split('@')[0].toLowerCase(); return RU_NAMES[l] || l.charAt(0).toUpperCase() + l.slice(1); }
@@ -52,11 +53,22 @@ async function login(e) {
         document.getElementById('app-screen').classList.remove('hidden');
         document.getElementById('user-avatar-container').innerHTML = getHeaderAvatarHtml(currentUser);
         document.getElementById('user-name').innerText = getRuName(currentUser.username);
+        
+        // ЗДЕСЬ ПРОВЕРКА НА АДМИНА: удаляем кнопку из HTML, если не админ
+        const resetBtn = document.getElementById('reset-wheel-btn');
+        const addBtn = document.getElementById('add-session-btn');
+        const spinBtn = document.getElementById('spin-btn');
+        
         if (currentUser.role === 'admin') {
-            document.getElementById('add-session-btn').classList.remove('hidden');
-            document.getElementById('spin-btn').classList.remove('hidden');
-            document.getElementById('reset-wheel-btn').classList.remove('hidden');
+            if(resetBtn) resetBtn.classList.remove('hidden');
+            if(addBtn) addBtn.classList.remove('hidden');
+            if(spinBtn) spinBtn.classList.remove('hidden');
+        } else {
+            if(resetBtn) resetBtn.remove();
+            if(addBtn) addBtn.remove();
+            if(spinBtn) spinBtn.remove();
         }
+        
         showTab('home');
     } catch (err) { errorEl.innerText = 'Ошибка: ' + err.message; errorEl.classList.remove('hidden'); }
     finally { btn.disabled = false; btn.innerText = 'Войти'; }
@@ -68,6 +80,7 @@ async function logout() {
     document.getElementById('app-screen').classList.add('hidden');
     document.getElementById('login-screen').classList.remove('hidden'); document.getElementById('login-screen').classList.add('flex');
     document.getElementById('login-username').value = ''; document.getElementById('login-password').value = ''; document.getElementById('login-error').classList.add('hidden');
+    location.reload(); // Перезагружаем страницу, чтобы вернуть кнопки на место при новом входе
 }
 
 function showTab(tab, targetUserId = null) {
@@ -144,7 +157,6 @@ function renderHome() {
     safeLucide();
 }
 
-// --- ИСПРАВЛЕННАЯ ФУНКЦИЯ ОТКРЫТИЯ ОЦЕНКИ ---
 function openRatingModal(sessionId, userId, filmKey) {
     ratingContext = { sessionId, userId, filmKey };
     const s = appData.sessions.find(x => x.id === sessionId);
@@ -246,8 +258,29 @@ async function resetWheelBookings() {
     await loadData(); drawWheel(); renderProfile(); alert('Все активные брони сброшены.');
 }
 
-function toggleAddSession() { if (currentUser.role !== 'admin') return; const form = document.getElementById('add-session-form'); form.classList.toggle('hidden'); if (!form.classList.contains('hidden')) { const select = document.getElementById('new-session-director'); select.innerHTML = '<option value="">Выберите режиссёра...</option>'; const usedDirectors = appData.sessions.map(s => s.director_id); appData.directors.filter(d => !usedDirectors.includes(d.id)).forEach(d => { select.innerHTML += `<option value="${d.id}">${d.name}</option>`; }); document.getElementById('new-session-date').valueAsDate = new Date(); } }
-async function addSessionManually() { if (currentUser.role !== 'admin') return; const directorId = parseInt(document.getElementById('new-session-director').value); const date = document.getElementById('new-session-date').value; if (!directorId || !date) return alert('Заполните поля'); await sb.from('sessions').insert({ director_id: directorId, date: date, film1: '', film2: '', record_link: '' }); await loadData(); toggleAddSession(); renderHome(); drawWheel(); }
+function toggleAddSession() { 
+    if (currentUser.role !== 'admin') return; 
+    const form = document.getElementById('add-session-form'); 
+    form.classList.toggle('hidden'); 
+    if (!form.classList.contains('hidden')) { 
+        const select = document.getElementById('new-session-director'); 
+        select.innerHTML = '<option value="">Выберите режиссёра...</option>'; 
+        const usedDirectors = appData.sessions.map(s => s.director_id); 
+        appData.directors.filter(d => !usedDirectors.includes(d.id)).forEach(d => { 
+            select.innerHTML += `<option value="${d.id}">${d.name}</option>`; 
+        }); 
+        document.getElementById('new-session-date').valueAsDate = new Date(); 
+    } 
+}
+
+async function addSessionManually() { 
+    if (currentUser.role !== 'admin') return; 
+    const directorId = parseInt(document.getElementById('new-session-director').value); 
+    const date = document.getElementById('new-session-date').value; 
+    if (!directorId || !date) return alert('Заполните поля'); 
+    await sb.from('sessions').insert({ director_id: directorId, date: date, film1: '', film2: '', record_link: '' }); 
+    await loadData(); toggleAddSession(); renderHome(); drawWheel(); 
+}
 
 async function renderProfile() {
     const isOwnProfile = (currentViewingUserId === currentUser.id); const targetUser = appData.users.find(u => u.id === currentViewingUserId); if (!targetUser) return;
