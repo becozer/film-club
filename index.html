@@ -39,40 +39,11 @@
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         
         /* Стили для аватарок в полный рост */
-        .avatar-poster {
-            background: linear-gradient(to bottom, #f3f4f6, #e5e7eb);
-            display: flex;
-            align-items: flex-end;
-            justify-content: center;
-        }
-        .avatar-poster img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            object-position: bottom;
-            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
-        }
-        
-        .header-avatar-card {
-            width: 48px;
-            height: 64px;
-            border-radius: 8px;
-            overflow: hidden;
-            background: #f3f4f6;
-            border: 1px solid #e5e5e5;
-            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
-        }
-        .header-avatar-card:hover {
-            transform: translateY(-2px) scale(1.05);
-            border-color: #1a1a1a;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-        .header-avatar-card img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: top center;
-        }
+        .avatar-poster { background: linear-gradient(to bottom, #f3f4f6, #e5e7eb); display: flex; align-items: flex-end; justify-content: center; }
+        .avatar-poster img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
+        .header-avatar-card { width: 48px; height: 64px; border-radius: 8px; overflow: hidden; background: #f3f4f6; border: 1px solid #e5e5e5; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
+        .header-avatar-card:hover { transform: translateY(-2px) scale(1.05); border-color: #1a1a1a; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .header-avatar-card img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
     </style>
 </head>
 <body class="min-h-screen p-4 md:p-8 antialiased flex flex-col justify-between">
@@ -129,7 +100,9 @@
                     <h2 class="text-4xl font-bold mb-2">Что мы смотрим</h2>
                     <p class="text-gray-500 serif-font italic text-lg">История кино от Мельеса до Зуландера</p>
                 </div>
-                <button onclick="toggleAddSession()" id="add-session-btn" class="hidden text-sm font-medium border-b border-black pb-1 hover:text-gray-600 transition">Добавить вручную</button>
+                <div class="flex gap-4 items-center">
+                    <button onclick="toggleAddSession()" id="add-session-btn" class="hidden text-sm font-medium border-b border-black pb-1 hover:text-gray-600 transition">Добавить вручную</button>
+                </div>
             </div>
             <div id="add-session-form" class="hidden bg-white/80 backdrop-blur p-6 mb-8 rounded-xl border border-gray-200 shadow-sm mx-4">
                 <h3 class="text-lg font-bold mb-4">Ручное добавление</h3>
@@ -159,8 +132,15 @@
             </div>
             <!-- КОЛЕСО -->
             <div class="mt-20 mb-12 border-t border-gray-300/60 pt-12 text-center">
-                <h2 class="text-4xl font-bold mb-2">Колесо Судьбы</h2>
-                <p class="text-gray-500 serif-font italic text-lg mb-10">Крутить может только Ведущий</p>
+                <div class="flex justify-between items-center mb-8 px-4 max-w-2xl mx-auto">
+                    <div class="text-left">
+                        <h2 class="text-4xl font-bold mb-2">Колесо Судьбы</h2>
+                        <p class="text-gray-500 serif-font italic text-lg">Крутить может только Ведущий</p>
+                    </div>
+                    <!-- Кнопка сброса колеса (только админ) -->
+                    <button id="reset-wheel-btn" onclick="resetWheelBookings()" class="hidden text-sm text-red-500 border border-red-200 bg-red-50 px-4 py-2 rounded-lg hover:bg-red-100 hover:border-red-300 transition flex items-center gap-2"><i data-lucide="trash-2" class="w-4 h-4"></i> Сбросить брони</button>
+                </div>
+                
                 <div id="wheel-container">
                     <svg class="wheel-pointer" width="24" height="32" viewBox="0 0 30 40" fill="none"><path d="M15 40L0 0H30L15 40Z" fill="#1a1a1a"/></svg>
                     <canvas id="wheel" width="350" height="350"></canvas>
@@ -233,28 +213,31 @@
                                 <button onclick="saveComments(event)" class="bg-[#1a1a1a] text-white px-8 py-3 text-sm font-medium hover:bg-gray-800 transition rounded-lg shadow-md">Сохранить комментарии</button>
                             </div>
                         </div>
+                        
+                        <!-- БЛОК ВЫБОРА РЕЖИССЁРА -->
                         <div id="booking-form" class="bg-white/60 backdrop-blur p-8 rounded-2xl border border-gray-200">
-                            <p class="text-gray-500 mb-6 text-sm">Выберите режиссёра из пула, чтобы он попал на колесо.</p>
                             
-                            <!-- НОВЫЙ БЛОК ПОИСКА (сверху) -->
-                            <div class="mb-6">
-                                <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Поиск по всем режиссёрам</label>
+                            <!-- СПОСОБ 1: ГЛОБАЛЬНЫЙ ПОИСК -->
+                            <div class="mb-8 pb-8 border-b border-gray-200">
+                                <h4 class="text-lg font-bold mb-4 flex items-center gap-2"><i data-lucide="search" class="w-5 h-5"></i> Поиск по имени</h4>
                                 <div class="relative">
                                     <i data-lucide="search" class="absolute left-4 top-3.5 w-5 h-5 text-gray-400"></i>
-                                    <input type="text" id="global-search" oninput="globalSearchDirectors()" placeholder="Начните вводить фамилию (например, Ланг)..." class="w-full bg-white border border-gray-300 pl-12 pr-4 py-3 outline-none focus:border-black rounded-lg">
+                                    <input type="text" id="global-search" oninput="globalSearchDirectors()" placeholder="Начните вводить фамилию..." class="w-full bg-white border border-gray-300 pl-12 pr-4 py-3 outline-none focus:border-black rounded-lg">
                                 </div>
                                 <div id="global-results" class="mt-2 max-h-80 overflow-y-auto border border-gray-200 divide-y divide-gray-100 bg-white rounded-xl hidden"></div>
                             </div>
 
-                            <!-- СТАРЫЕ ФИЛЬТРЫ (опционально) -->
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 opacity-70 hover:opacity-100 transition">
-                                <div><label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Фильтр: Сезон</label><select id="book-season" onchange="filterDirectors()" class="w-full bg-white border border-gray-300 px-4 py-3 outline-none focus:border-black rounded-lg"><option value="">Все сезоны</option></select></div>
-                                <div><label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Фильтр: Подсезон</label><select id="book-subseason" onchange="filterDirectors()" class="w-full bg-white border border-gray-300 px-4 py-3 outline-none focus:border-black rounded-lg"><option value="">Все подсезоны</option></select></div>
-                            </div>
+                            <!-- СПОСОБ 2: ФИЛЬТРЫ ПО СЕЗОНАМ -->
                             <div>
-                                <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Список (после фильтров)</label>
+                                <h4 class="text-lg font-bold mb-4 flex items-center gap-2"><i data-lucide="layout-grid" class="w-5 h-5"></i> Выбор по сезонам</h4>
+                                <p class="text-gray-500 mb-6 text-sm">Выберите сезон, затем подсезон, чтобы увидеть всех его режиссёров.</p>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                    <div><label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Сезон</label><select id="book-season" onchange="updateSubseasons()" class="w-full bg-white border border-gray-300 px-4 py-3 outline-none focus:border-black rounded-lg"><option value="">Выберите...</option></select></div>
+                                    <div><label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Подсезон</label><select id="book-subseason" onchange="filterDirectors()" disabled class="w-full bg-white border border-gray-300 px-4 py-3 outline-none focus:border-black disabled:opacity-50 rounded-lg"><option value="">Сначала сезон</option></select></div>
+                                </div>
                                 <div id="director-pool" class="max-h-60 overflow-y-auto border border-gray-200 divide-y divide-gray-100 bg-white rounded-xl"></div>
                             </div>
+
                         </div>
                     </div>
                 </div>
@@ -312,36 +295,52 @@ let wheelRotation = 0;
 let ratingContext = { sessionId: null, userId: null, filmKey: null, currentVal: 5 };
 let linkContext = { sessionId: null };
 
-// ---------- СЛОВАРЬ ИМЁН И АВАТАРОК ----------
+// ---------- СЛОВАРИ ИМЁН И АВАТАРОК ----------
 const RU_NAMES = {
-    'kirill': 'Кирилл',
-    'snezhana': 'Снежана',
-    'karina': 'Карина',
-    'german': 'Герман',
-    'alex': 'Алексей', 'alexey': 'Алексей',
-    'lilya': 'Лиля', 'lilia': 'Лиля', 'lily': 'Лиля',
-    'yura': 'Юра', 'yuri': 'Юра', 'yuriy': 'Юра',
-    'pasha': 'Паша', 'pavel': 'Паша',
-    'egor': 'Егор'
+    'kirill': 'Кирилл', 'snezhana': 'Снежана', 'karina': 'Карина', 'german': 'Герман',
+    'alex': 'Алексей', 'alexey': 'Алексей', 'lilya': 'Лиля', 'lilia': 'Лиля', 'lily': 'Лиля',
+    'yura': 'Юра', 'yuri': 'Юра', 'yuriy': 'Юра', 'pasha': 'Паша', 'pavel': 'Паша', 'egor': 'Егор'
 };
 
 const AVATAR_MAP = {
-    'kirill': './avatars/kirill.png',
-    'snezhana': './avatars/snezhana.png',
-    'karina': './avatars/karina.png',
-    'german': './avatars/german.png',
-    'alex': './avatars/alex.png',
-    'alexey': './avatars/alex.png',
-    'lilya': './avatars/lilya.png',
-    'lilia': './avatars/lilya.png',
-    'lily': './avatars/lilya.png',
-    'yura': './avatars/yura.png',
-    'yuri': './avatars/yura.png',
-    'yuriy': './avatars/yura.png',
-    'pasha': './avatars/pasha.png',
-    'pavel': './avatars/pasha.png',
-    'egor': './avatars/egor.png'
+    'kirill': './avatars/kirill.png', 'snezhana': './avatars/snezhana.png', 'karina': './avatars/karina.png',
+    'german': './avatars/german.png', 'alex': './avatars/alex.png', 'alexey': './avatars/alex.png',
+    'lilya': './avatars/lilya.png', 'lilia': './avatars/lilya.png', 'lily': './avatars/lilya.png',
+    'yura': './avatars/yura.png', 'yuri': './avatars/yura.png', 'yuriy': './avatars/yura.png',
+    'pasha': './avatars/pasha.png', 'pavel': './avatars/pasha.png', 'egor': './avatars/egor.png'
 };
+
+// Краткая инфа по известным режиссёрам
+const DIRECTOR_INFO = {
+    'Фриц Ланг': 'Немецкий экспрессионизм, нуар. Классик, оказал огромное влияние на жанр триллера.',
+    'Фридрих Вильгельм Мурнау': 'Немецкий экспрессионизм. Один из самых визуально изысканных режиссёров немого кино.',
+    'Федерико Феллини': 'Итальянский неореализм, сюрреализм. 4 премии «Оскар». Маэстро авторского кино.',
+    'Андрей Тарковский': 'Поэтическое кино, философский реализм. «Зеркало», «Сталкер».',
+    'Стэнли Кубрик': 'Педант, перфекционист. Работал во всех жанрах от научной фантастики до ужасов.',
+    'Акира Куросава': 'Японская классика, самурайское кино, драма. «Семь самураев».',
+    'Альфред Хичкок': 'Король саспенса. Номинант на Оскар, мастер психологического триллера.',
+    'Чарли Чаплин': 'Немая комедия, трагикомедия. «Бродяга». Легенда мирового кино.',
+    'Билли Уайлдер': 'Нуар, комедия, драма. 6 премий «Оскар». «В джазе только девушки».',
+    'Кристофер Нолан': 'Блокбастеры, научная фантастика, нелинейное повествование. «Начало», «Интерстеллар».',
+    'Квентин Тарантино': 'Постмодернизм, криминал, диалоги. 2 премии «Оскар» за сценарий.',
+    'Жан-Люк Годар': 'Французская новая волна. Мастер монтажа. «На последнем дыхании».',
+    'Ингмар Бергман': 'Скандинавская драма, экзистенциализм. 3 премии «Оскар». «Персона».',
+    'Ларс фон Триер': 'Догма-95, скандинавская драма. Скандальный и радикальный.',
+    'Дэвид Линч': 'Сюрреализм, нео-нуар. «Твин Пикс», «Малхолланд Драйв».',
+    'Педро Альмодовар': 'Испанская драма, мелодрама. 2 премии «Оскар».',
+    'Мартин Скорсезе': 'Криминальная драма, гангстерское кино. «Таксист», «Славные парни».',
+    'Вонг Карвай': 'Гонконгское кино, романтизм, операторская работа. «Любовное настроение».',
+    'Пак Чхан Ук': 'Корейский триллер, отмщение. «Олдбой». Гран-при Канн.',
+    'Пон Джун Хо': 'Корейская драма, сатира. «Паразиты» — Оскар за лучший фильм.',
+    'Аббас Киаростами': 'Иранская новая волна, поэтическое кино, минимализм. «Вкус вишни».',
+    'Райнер Вернер Фассбиндер': 'Немецкий новый кинематограф. Плодовитый, радикальный, театральный.',
+    'Сергей Эйзенштейн': 'Советский монтаж. «Броненосец Потёмкин». Теоретик кино.',
+    'Альфред Хичкок': 'Король саспенса. Номинант на Оскар, мастер психологического триллера.'
+};
+
+function getDirectorInfo(name) {
+    return DIRECTOR_INFO[name] || null;
+}
 
 function getRuName(username) {
     if (!username) return 'Неизвестный';
@@ -405,7 +404,11 @@ async function login(e) {
         document.getElementById('app-screen').classList.remove('hidden');
         document.getElementById('user-avatar-container').innerHTML = getHeaderAvatarHtml(currentUser);
         document.getElementById('user-name').innerText = getRuName(currentUser.username);
-        if (currentUser.role === 'admin') { document.getElementById('add-session-btn').classList.remove('hidden'); document.getElementById('spin-btn').classList.remove('hidden'); }
+        if (currentUser.role === 'admin') {
+            document.getElementById('add-session-btn').classList.remove('hidden');
+            document.getElementById('spin-btn').classList.remove('hidden');
+            document.getElementById('reset-wheel-btn').classList.remove('hidden');
+        }
         showTab('home');
     } catch (err) {
         errorEl.innerText = 'Ошибка: ' + err.message; errorEl.classList.remove('hidden');
@@ -452,8 +455,14 @@ function renderHome() {
     appData.sessions.forEach(session => {
         const director = appData.directors.find(d => d.id === session.director_id);
         if (!director) return;
+        
+        // Кнопка удаления (только для админа)
+        const deleteBtn = currentUser.role === 'admin' 
+            ? `<button onclick="deleteSession(${session.id})" class="text-red-400 hover:text-red-600 p-1 rounded hover:bg-red-50 transition ml-2" title="Удалить встречу"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` 
+            : '';
+
         if (!session.film1) {
-            let html = `<tr class="table-row"><td class="py-6 px-6"><div class="font-bold text-2xl">${director.name}</div><div class="text-sm text-gray-500 italic mb-2">${director.decade}</div><div class="text-sm text-yellow-600 font-medium italic">Ожидает выбора фильмов...</div>${currentUser.role === 'admin' ? `<button onclick="openEditFilms(${session.id})" class="mt-3 text-xs border border-black px-3 py-1.5 hover:bg-black hover:text-white transition rounded-lg">Вписать фильмы</button>` : ''}</td><td class="py-6 px-2 border-l border-gray-200 text-center text-gray-400 italic text-sm">—</td><td class="py-6 px-4 border-l border-gray-200 text-center text-gray-400 italic text-sm">—</td><td class="py-6 px-4 text-center text-gray-400 italic text-sm">—</td><td class="py-6 px-6 text-center text-gray-400 italic text-sm bg-gray-50">—</td><td class="py-6 px-6 text-center border-l border-gray-200">—</td></tr>`;
+            let html = `<tr class="table-row"><td class="py-6 px-6"><div class="flex justify-between items-start"><div class="font-bold text-2xl">${director.name}</div>${deleteBtn}</div><div class="text-sm text-gray-500 italic mb-2">${director.decade}</div><div class="text-sm text-yellow-600 font-medium italic">Ожидает выбора фильмов...</div>${currentUser.role === 'admin' ? `<button onclick="openEditFilms(${session.id})" class="mt-3 text-xs border border-black px-3 py-1.5 hover:bg-black hover:text-white transition rounded-lg">Вписать фильмы</button>` : ''}</td><td class="py-6 px-2 border-l border-gray-200 text-center text-gray-400 italic text-sm">—</td><td class="py-6 px-4 border-l border-gray-200 text-center text-gray-400 italic text-sm">—</td><td class="py-6 px-4 text-center text-gray-400 italic text-sm">—</td><td class="py-6 px-6 text-center text-gray-400 italic text-sm bg-gray-50">—</td><td class="py-6 px-6 text-center border-l border-gray-200">—</td></tr>`;
             tbody.innerHTML += html; return;
         }
         let film1Avg = 0, film1Count = 0, film2Avg = 0, film2Count = 0;
@@ -486,7 +495,7 @@ function renderHome() {
 
         const tr = document.createElement('tr');
         tr.className = 'table-row';
-        tr.innerHTML = `<td class="py-6 px-6 border-r border-gray-200"><div class="font-bold text-2xl mb-1">${director.name}</div><div class="text-sm text-gray-500 italic mb-4">${director.decade}</div><div class="space-y-3"><div class="text-base flex items-start gap-3"><span class="text-xs text-gray-400 font-mono mt-1 bg-gray-100 px-1.5 py-0.5 rounded">01</span> <span class="font-medium">${session.film1 || '—'}</span></div><div class="text-base flex items-start gap-3"><span class="text-xs text-gray-400 font-mono mt-1 bg-gray-100 px-1.5 py-0.5 rounded">02</span> <span class="font-medium">${session.film2 || '—'}</span></div></div></td><td class="py-6 px-2 border-l border-gray-200">${userScoresHtml}</td><td class="py-6 px-4 border-l border-gray-200 text-center align-middle"><span class="text-2xl font-bold ${film1Count ? 'text-gray-800' : 'text-gray-300'}">${f1Disp}</span></td><td class="py-6 px-4 text-center align-middle"><span class="text-2xl font-bold ${film2Count ? 'text-gray-800' : 'text-gray-300'}">${f2Disp}</span></td><td class="py-6 px-6 text-center align-middle bg-gray-50/80"><span class="text-3xl font-extrabold text-black">${totalAvg}</span></td><td class="py-6 px-6 text-center align-middle border-l border-gray-200">${recordBtnHtml}</td>`;
+        tr.innerHTML = `<td class="py-6 px-6 border-r border-gray-200"><div class="flex justify-between items-start"><div class="font-bold text-2xl mb-1">${director.name}</div>${deleteBtn}</div><div class="text-sm text-gray-500 italic mb-4">${director.decade}</div><div class="space-y-3"><div class="text-base flex items-start gap-3"><span class="text-xs text-gray-400 font-mono mt-1 bg-gray-100 px-1.5 py-0.5 rounded">01</span> <span class="font-medium">${session.film1 || '—'}</span></div><div class="text-base flex items-start gap-3"><span class="text-xs text-gray-400 font-mono mt-1 bg-gray-100 px-1.5 py-0.5 rounded">02</span> <span class="font-medium">${session.film2 || '—'}</span></div></div></td><td class="py-6 px-2 border-l border-gray-200">${userScoresHtml}</td><td class="py-6 px-4 border-l border-gray-200 text-center align-middle"><span class="text-2xl font-bold ${film1Count ? 'text-gray-800' : 'text-gray-300'}">${f1Disp}</span></td><td class="py-6 px-4 text-center align-middle"><span class="text-2xl font-bold ${film2Count ? 'text-gray-800' : 'text-gray-300'}">${f2Disp}</span></td><td class="py-6 px-6 text-center align-middle bg-gray-50/80"><span class="text-3xl font-extrabold text-black">${totalAvg}</span></td><td class="py-6 px-6 text-center align-middle border-l border-gray-200">${recordBtnHtml}</td>`;
         tbody.appendChild(tr);
     });
     safeLucide();
@@ -581,13 +590,47 @@ function openComments(sessionId, userId) {
 }
 function closeCommentModal(e) { if (e && e.target !== e.currentTarget) return; document.getElementById('comment-modal').classList.remove('active'); }
 
-// ---------- РЕДАКТИРОВАНИЕ ФИЛЬМОВ ----------
+// ---------- РЕДАКТИРОВАНИЕ И УДАЛЕНИЕ СЕССИЙ ----------
 async function openEditFilms(sessionId) {
     const session = appData.sessions.find(s => s.id === sessionId);
     const film1 = prompt("Введите первый фильм:", session.film1 || ''); if (film1 === null) return;
     const film2 = prompt("Введите второй фильм:", session.film2 || ''); if (film2 === null) return;
     await sb.from('sessions').update({ film1: film1, film2: film2 }).eq('id', sessionId);
     await loadData(); renderHome();
+}
+
+async function deleteSession(sessionId) {
+    if (!confirm('Вы уверены, что хотите удалить эту встречу? Оценки и комментарии тоже удалятся, а режиссёр вернётся в пул.')) return;
+    const session = appData.sessions.find(s => s.id === sessionId);
+    
+    // Сначала удаляем оценки и комментарии
+    await sb.from('ratings').delete().eq('session_id', sessionId);
+    await sb.from('comments').delete().eq('session_id', sessionId);
+    
+    // Удаляем саму сессию
+    await sb.from('sessions').delete().eq('id', sessionId);
+    
+    // Освобождаем режиссёра (снимаем бронь)
+    if (session && session.director_id) {
+        await sb.from('directors').update({ booked_by: null }).eq('id', session.director_id);
+    }
+    
+    await loadData(); renderHome(); drawWheel(); renderHallOfFame();
+}
+
+async function resetWheelBookings() {
+    if (!confirm('Сбросить ВСЕ активные брони? Режиссёры, которые уже выпали на колесе, останутся в таблице.')) return;
+    const usedDirectors = appData.sessions.map(s => s.director_id);
+    const bookedDirectors = appData.directors.filter(d => d.booked_by !== null && !usedDirectors.includes(d.id));
+    
+    if (bookedDirectors.length === 0) return alert('Нет активных броней для сброса.');
+    
+    for (const dir of bookedDirectors) {
+        await sb.from('directors').update({ booked_by: null }).eq('id', dir.id);
+    }
+    
+    await loadData(); drawWheel(); renderProfile();
+    alert('Все активные брони сброшены.');
 }
 
 // ---------- ДОБАВЛЕНИЕ ВСТРЕЧИ ----------
@@ -637,16 +680,17 @@ async function renderProfile() {
         bookingSection.classList.remove('hidden');
         const myActiveBooking = appData.directors.find(d => d.booked_by === currentUser.id && !appData.sessions.some(s => s.director_id === d.id));
         const activeBookingContainer = document.getElementById('my-active-booking');
+        
         if (myActiveBooking) {
             const sub = appData.subseasons.find(s => s.id === myActiveBooking.subseason_id); const season = appData.seasons.find(s => s.id === sub?.season_id);
-            activeBookingContainer.innerHTML = `<div class="bg-indigo-50 border border-indigo-200 p-6 rounded-2xl shadow-sm flex items-center justify-between"><div><h4 class="text-sm font-bold text-indigo-800 uppercase tracking-wider mb-1">Ваша бронь на колесе</h4><h3 class="text-2xl font-bold text-indigo-950 serif-font">${myActiveBooking.name}</h3><p class="text-sm text-indigo-600 mt-1">${season?.title || ''} • ${sub?.name || ''}</p></div><div class="w-12 h-12 bg-indigo-200 rounded-full flex items-center justify-center text-indigo-600"><i data-lucide="check" class="w-6 h-6"></i></div></div>`;
+            activeBookingContainer.innerHTML = `<div class="bg-indigo-50 border border-indigo-200 p-6 rounded-2xl shadow-sm flex items-center justify-between"><div><h4 class="text-sm font-bold text-indigo-800 uppercase tracking-wider mb-1">Ваша бронь на колесе</h4><h3 class="text-2xl font-bold text-indigo-950 serif-font">${myActiveBooking.name}</h3><p class="text-sm text-indigo-600 mt-1">${season?.title || ''} • ${sub?.name || ''}</p></div><button onclick="cancelBooking(${myActiveBooking.id})" class="bg-white border border-red-200 text-red-600 px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-50 transition shadow-sm flex items-center gap-2"><i data-lucide="x" class="w-4 h-4"></i> Отменить бронь</button></div>`;
         } else {
             activeBookingContainer.innerHTML = `<div class="bg-gray-100 border border-gray-200 p-6 rounded-2xl flex items-center justify-between"><div><h4 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-1">Ваша бронь</h4><h3 class="text-lg font-medium text-gray-500">Нет активной брони</h3></div></div>`;
         }
 
         // Заполняем селекты фильтров
         const seasonSelect = document.getElementById('book-season'); if (seasonSelect.options.length <= 1) { appData.seasons.forEach(s => { seasonSelect.innerHTML += `<option value="${s.id}">${s.title}</option>`; }); }
-        const subSelect = document.getElementById('book-subseason'); if (subSelect.options.length <= 1) { appData.subseasons.forEach(s => { subSelect.innerHTML += `<option value="${s.id}">${s.name}</option>`; }); }
+        // Подсезоны теперь будут заполняться динамически в updateSubseasons()
 
         // Рендерим текущий фильм
         const sortedSessions = [...appData.sessions].sort((a, b) => b.id - a.id);
@@ -686,6 +730,12 @@ async function renderProfile() {
     safeLucide();
 }
 
+async function cancelBooking(directorId) {
+    if (!confirm('Вы уверены, что хотите отменить бронь? Режиссёр вернётся в общий пул.')) return;
+    await sb.from('directors').update({ booked_by: null }).eq('id', directorId);
+    await loadData(); renderProfile(); drawWheel();
+}
+
 async function saveComments(ev) {
     const bookingCard = document.getElementById('current-booking-card'); const sessionId = parseInt(bookingCard.dataset.sessionId);
     if (!sessionId) return alert('Фильмы ещё не назначены!');
@@ -714,7 +764,7 @@ function globalSearchDirectors() {
         d.name.toLowerCase().includes(query) && 
         d.booked_by === null && 
         !usedDirectors.includes(d.id)
-    ).slice(0, 50); // Ограничиваем до 50, чтобы не лагало
+    ).slice(0, 50);
 
     resultsDiv.innerHTML = '';
     resultsDiv.classList.remove('hidden');
@@ -727,44 +777,73 @@ function globalSearchDirectors() {
     matches.forEach(dir => {
         const sub = appData.subseasons.find(s => s.id === dir.subseason_id);
         const season = sub ? appData.seasons.find(s => s.id === sub.season_id) : null;
+        const info = getDirectorInfo(dir.name);
         
         const div = document.createElement('div');
         div.className = 'p-4 hover:bg-gray-50 cursor-pointer transition group border-b border-gray-100 last:border-0';
         div.onclick = () => bookDirector(dir.id);
         div.innerHTML = `
-            <div class="flex items-center justify-between">
-                <div>
-                    <div class="font-bold text-gray-900 group-hover:underline decoration-1 underline-offset-2">${dir.name}</div>
+            <div class="flex items-start justify-between gap-4">
+                <div class="flex-1">
+                    <div class="font-bold text-gray-900 group-hover:underline decoration-1 underline-offset-2 text-lg">${dir.name}</div>
                     <div class="text-xs text-gray-400 mt-0.5">${dir.decade} • ${season?.title || '?'} → ${sub?.name || '?'}</div>
+                    ${info ? `<div class="mt-2 text-xs text-gray-600 bg-gray-50 p-2 rounded border border-gray-100 italic">${info}</div>` : ''}
                 </div>
-                <span class="text-xs font-medium text-gray-400 group-hover:text-black shrink-0 ml-2">Выбрать →</span>
+                <span class="text-xs font-medium text-gray-400 group-hover:text-black shrink-0 mt-1">Выбрать →</span>
             </div>
         `;
         resultsDiv.appendChild(div);
     });
 }
 
-function filterDirectors() {
+function updateSubseasons() {
     const seasonId = parseInt(document.getElementById('book-season').value);
+    const subSelect = document.getElementById('book-subseason');
+    const pool = document.getElementById('director-pool');
+    
+    subSelect.innerHTML = '<option value="">Выберите...</option>';
+    pool.innerHTML = '';
+    
+    if (!seasonId) {
+        subSelect.disabled = true;
+        return;
+    }
+    
+    const subs = appData.subseasons.filter(s => s.season_id === seasonId);
+    subs.forEach(s => {
+        subSelect.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+    });
+    subSelect.disabled = false;
+}
+
+function filterDirectors() {
     const subseasonId = parseInt(document.getElementById('book-subseason').value);
     const pool = document.getElementById('director-pool');
     const usedDirectors = appData.sessions.map(s => s.director_id);
     
-    let directors = appData.directors.filter(d => d.booked_by === null && !usedDirectors.includes(d.id));
-
-    if (subseasonId) {
-        directors = directors.filter(d => d.subseason_id === subseasonId);
-    } else if (seasonId) {
-        const subs = appData.subseasons.filter(s => s.season_id === seasonId).map(s => s.id);
-        directors = directors.filter(d => subs.includes(d.subseason_id));
+    if (!subseasonId) {
+        pool.innerHTML = '<div class="text-sm text-gray-400 text-center py-4 italic">Сначала выберите подсезон</div>';
+        return;
     }
+
+    const directors = appData.directors.filter(d => d.subseason_id === subseasonId && d.booked_by === null && !usedDirectors.includes(d.id));
 
     pool.innerHTML = '';
     if (directors.length === 0) { pool.innerHTML = '<div class="text-sm text-gray-400 text-center py-4 italic">Ничего не найдено</div>'; return; }
     
-    directors.slice(0, 100).forEach(dir => { // Ограничение вывода
-        const div = document.createElement('div'); div.className = 'flex items-center justify-between p-4 hover:bg-gray-50 cursor-pointer transition group'; div.onclick = () => bookDirector(dir.id);
-        div.innerHTML = `<div class="flex items-center gap-4"><div class="w-10 h-10 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-sm font-bold text-gray-500">${dir.name[0]}</div><div><div class="font-bold text-gray-900 group-hover:underline decoration-1 underline-offset-2">${dir.name}</div><div class="text-xs text-gray-400">${dir.decade}</div></div></div><span class="text-xs font-medium text-gray-400 group-hover:text-black">Выбрать →</span>`;
+    directors.forEach(dir => {
+        const info = getDirectorInfo(dir.name);
+        const div = document.createElement('div'); 
+        div.className = 'flex items-start justify-between p-4 hover:bg-gray-50 cursor-pointer transition group gap-4'; 
+        div.onclick = () => bookDirector(dir.id);
+        div.innerHTML = `
+            <div class="flex-1">
+                <div class="font-bold text-gray-900 group-hover:underline decoration-1 underline-offset-2">${dir.name}</div>
+                <div class="text-xs text-gray-400">${dir.decade}</div>
+                ${info ? `<div class="mt-1 text-xs text-gray-500 italic leading-snug">${info}</div>` : ''}
+            </div>
+            <span class="text-xs font-medium text-gray-400 group-hover:text-black shrink-0 mt-1">Выбрать →</span>
+        `;
         pool.appendChild(div);
     });
 }
@@ -773,7 +852,6 @@ async function bookDirector(id) {
     const { data: updated, error } = await sb.from('directors').update({ booked_by: currentUser.id }).eq('id', id).is('booked_by', null).select();
     if (error || !updated || updated.length === 0) { alert('Упс! Этого режиссёра только что забрал кто-то другой.'); await loadData(); filterDirectors(); return; }
     await loadData(); renderProfile(); drawWheel(); filterDirectors();
-    // Очищаем поиск после успешной брони
     document.getElementById('global-search').value = '';
     document.getElementById('global-results').classList.add('hidden');
 }
