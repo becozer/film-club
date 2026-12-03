@@ -348,6 +348,7 @@ async function saveComments(ev) {
 
 function globalSearchDirectors() {
     const query = document.getElementById('global-search').value.toLowerCase().trim(); const resultsDiv = document.getElementById('global-results');
+    if (userHasActiveBooking()) { resultsDiv.classList.add('hidden'); resultsDiv.innerHTML = ''; return; }
     if (query.length < 2) { resultsDiv.classList.add('hidden'); resultsDiv.innerHTML = ''; return; }
     const usedDirectors = appData.sessions.map(s => s.director_id);
     const matches = appData.directors.filter(d => d.name.toLowerCase().includes(query) && d.booked_by === null && !usedDirectors.includes(d.id)).slice(0, 50);
@@ -372,6 +373,7 @@ function updateSubseasons() {
 
 function filterDirectors() {
     const subseasonId = parseInt(document.getElementById('book-subseason').value); const pool = document.getElementById('director-pool'); const usedDirectors = appData.sessions.map(s => s.director_id);
+    if (userHasActiveBooking()) { pool.innerHTML = '<div class="text-sm text-amber-600 text-center py-4 italic">У вас уже есть активная бронь — сначала отмените её.</div>'; return; }
     if (!subseasonId) { pool.innerHTML = '<div class="text-sm text-gray-400 text-center py-4 italic">Сначала выберите подсезон</div>'; return; }
     const directors = appData.directors.filter(d => d.subseason_id === subseasonId && d.booked_by === null && !usedDirectors.includes(d.id));
     pool.innerHTML = '';
@@ -385,10 +387,65 @@ function filterDirectors() {
 }
 
 async function bookDirector(id) {
+    if (userHasActiveBooking()) {
+        alert('У вас уже есть активная бронь. Сначала отмените её или дождитесь розыгрыша.');
+        return;
+    }
     const { data: updated, error } = await sb.from('directors').update({ booked_by: currentUser.id }).eq('id', id).is('booked_by', null).select();
     if (error || !updated || updated.length === 0) { alert('Упс! Этого режиссёра только что забрал кто-то другой.'); await loadData(); filterDirectors(); return; }
     await loadData(); renderProfile(); drawWheel(); filterDirectors();
     document.getElementById('global-search').value = ''; document.getElementById('global-results').classList.add('hidden');
+}
+
+// --- НОУНЕЙМ ---
+function userHasActiveBooking() {
+    if (!currentUser) return false;
+    return appData.directors.some(
+        d => d.booked_by === currentUser.id &&
+             !appData.sessions.some(s => s.director_id === d.id)
+    );
+}
+
+function openCustomDirectorModal() {
+    if (userHasActiveBooking()) {
+        alert('У вас уже есть активная бронь. Сначала отмените её или дождитесь розыгрыша.');
+        return;
+    }
+    document.getElementById('custom-director-name').value = '';
+    document.getElementById('custom-director-modal').classList.add('active');
+}
+
+function closeCustomDirectorModal(e) {
+    if (e && e.target !== e.currentTarget) return;
+    document.getElementById('custom-director-modal').classList.remove('active');
+}
+
+async function saveCustomDirector() {
+    if (userHasActiveBooking()) {
+        alert('У вас уже есть активная бронь.');
+        return;
+    }
+    const name = document.getElementById('custom-director-name').value.trim();
+    if (!name) return alert('Введите имя режиссёра!');
+
+    const { error } = await sb.from('directors').insert({
+        name: name,
+        subseason_id: null,
+        decade: 'Ноунейм',
+        is_custom: true,
+        booked_by: currentUser.id
+    });
+
+    if (error) {
+        console.error(error);
+        return alert('Ошибка при добавлении: ' + error.message);
+    }
+
+    await loadData();
+    closeCustomDirectorModal();
+    renderProfile();
+    drawWheel();
+    renderHome();
 }
 
 function drawWheel() {
