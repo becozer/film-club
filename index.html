@@ -38,7 +38,6 @@
         .loader { border: 4px solid #f3f3f3; border-top: 4px solid #1a1a1a; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 50px auto; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         
-        /* Стили для аватарок в полный рост */
         .avatar-poster { background: linear-gradient(to bottom, #f3f4f6, #e5e7eb); display: flex; align-items: flex-end; justify-content: center; }
         .avatar-poster img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
         .header-avatar-card { width: 48px; height: 64px; border-radius: 8px; overflow: hidden; background: #f3f4f6; border: 1px solid #e5e5e5; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
@@ -137,7 +136,6 @@
                         <h2 class="text-4xl font-bold mb-2">Колесо Судьбы</h2>
                         <p class="text-gray-500 serif-font italic text-lg">Крутить может только Ведущий</p>
                     </div>
-                    <!-- Кнопка сброса колеса (только админ) -->
                     <button id="reset-wheel-btn" onclick="resetWheelBookings()" class="hidden text-sm text-red-500 border border-red-200 bg-red-50 px-4 py-2 rounded-lg hover:bg-red-100 hover:border-red-300 transition flex items-center gap-2"><i data-lucide="trash-2" class="w-4 h-4"></i> Сбросить брони</button>
                 </div>
                 
@@ -167,15 +165,10 @@
                 <!-- ЛЕВАЯ КОЛОНКА: КАРТОЧКА -->
                 <div class="space-y-12 lg:col-span-1">
                     <div class="text-center lg:text-left">
-                        
-                        <!-- ПОСТЕР ВО ВЕСЬ РОСТ -->
                         <div class="relative w-full rounded-2xl overflow-hidden bg-gradient-to-b from-gray-100 to-gray-200 border border-gray-200 shadow-lg mb-6 flex items-end justify-center" style="min-height: 400px; max-height: 500px;">
-                            <div id="profile-poster-img" class="w-full h-full absolute inset-0 flex items-end justify-center z-10 p-2">
-                                <!-- Сюда вставляется IMG -->
-                            </div>
+                            <div id="profile-poster-img" class="w-full h-full absolute inset-0 flex items-end justify-center z-10 p-2"></div>
                             <div class="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')]"></div>
                         </div>
-
                         <h2 id="profile-name" class="text-3xl font-bold">Имя</h2>
                         <p id="profile-subtitle" class="text-gray-500 serif-font italic mt-1">Участник клуба</p>
                     </div>
@@ -191,14 +184,11 @@
 
                 <!-- ПРАВАЯ КОЛОНКА: КОНТЕНТ -->
                 <div class="lg:col-span-3 space-y-12">
-                    
-                    <!-- Блок: Все комментарии пользователя (виден всем) -->
                     <div id="user-comments-section">
                         <h3 class="text-2xl font-bold mb-6">Мнения о фильмах</h3>
                         <div id="user-all-comments" class="space-y-6"></div>
                     </div>
 
-                    <!-- Блок: Бронь и комментарии (виден ТОЛЬКО владельцу) -->
                     <div id="booking-section" class="hidden">
                         <div id="my-active-booking" class="mb-8"></div>
                         <h3 class="text-2xl font-bold mb-6">Текущий режиссёр</h3>
@@ -214,10 +204,7 @@
                             </div>
                         </div>
                         
-                        <!-- БЛОК ВЫБОРА РЕЖИССЁРА -->
                         <div id="booking-form" class="bg-white/60 backdrop-blur p-8 rounded-2xl border border-gray-200">
-                            
-                            <!-- СПОСОБ 1: ГЛОБАЛЬНЫЙ ПОИСК -->
                             <div class="mb-8 pb-8 border-b border-gray-200">
                                 <h4 class="text-lg font-bold mb-4 flex items-center gap-2"><i data-lucide="search" class="w-5 h-5"></i> Поиск по имени</h4>
                                 <div class="relative">
@@ -227,7 +214,6 @@
                                 <div id="global-results" class="mt-2 max-h-80 overflow-y-auto border border-gray-200 divide-y divide-gray-100 bg-white rounded-xl hidden"></div>
                             </div>
 
-                            <!-- СПОСОБ 2: ФИЛЬТРЫ ПО СЕЗОНАМ -->
                             <div>
                                 <h4 class="text-lg font-bold mb-4 flex items-center gap-2"><i data-lucide="layout-grid" class="w-5 h-5"></i> Выбор по сезонам</h4>
                                 <p class="text-gray-500 mb-6 text-sm">Выберите сезон, затем подсезон, чтобы увидеть всех его режиссёров.</p>
@@ -237,7 +223,6 @@
                                 </div>
                                 <div id="director-pool" class="max-h-60 overflow-y-auto border border-gray-200 divide-y divide-gray-100 bg-white rounded-xl"></div>
                             </div>
-
                         </div>
                     </div>
                 </div>
@@ -295,7 +280,6 @@ let wheelRotation = 0;
 let ratingContext = { sessionId: null, userId: null, filmKey: null, currentVal: 5 };
 let linkContext = { sessionId: null };
 
-// ---------- СЛОВАРИ ИМЁН И АВАТАРОК ----------
 const RU_NAMES = {
     'kirill': 'Кирилл', 'snezhana': 'Снежана', 'karina': 'Карина', 'german': 'Герман',
     'alex': 'Алексей', 'alexey': 'Алексей', 'lilya': 'Лиля', 'lilia': 'Лиля', 'lily': 'Лиля',
@@ -310,7 +294,6 @@ const AVATAR_MAP = {
     'pasha': './avatars/pasha.png', 'pavel': './avatars/pasha.png', 'egor': './avatars/egor.png'
 };
 
-// Краткая инфа по известным режиссёрам
 const DIRECTOR_INFO = {
     'Фриц Ланг': 'Немецкий экспрессионизм, нуар. Классик, оказал огромное влияние на жанр триллера.',
     'Фридрих Вильгельм Мурнау': 'Немецкий экспрессионизм. Один из самых визуально изысканных режиссёров немого кино.',
@@ -337,9 +320,7 @@ const DIRECTOR_INFO = {
     'Сергей Эйзенштейн': 'Советский монтаж. «Броненосец Потёмкин». Теоретик кино.'
 };
 
-function getDirectorInfo(name) {
-    return DIRECTOR_INFO[name] || null;
-}
+function getDirectorInfo(name) { return DIRECTOR_INFO[name] || null; }
 
 function getRuName(username) {
     if (!username) return 'Неизвестный';
@@ -361,14 +342,10 @@ function getHeaderAvatarHtml(user) {
 
 function safeLucide() { if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons(); }
 
-// ---------- ЗАГРУЗКА ----------
 async function loadData() {
     const [users, seasons, subseasons, directors, sessions] = await Promise.all([
-        sb.from('profiles').select('*'),
-        sb.from('seasons').select('*').order('id'),
-        sb.from('subseasons').select('*').order('id'),
-        sb.from('directors').select('*').order('id'),
-        sb.from('sessions').select('*').order('id', { ascending: false }),
+        sb.from('profiles').select('*'), sb.from('seasons').select('*').order('id'), sb.from('subseasons').select('*').order('id'),
+        sb.from('directors').select('*').order('id'), sb.from('sessions').select('*').order('id', { ascending: false }),
     ]);
     appData.users = users.data || []; appData.seasons = seasons.data || []; appData.subseasons = subseasons.data || []; appData.directors = directors.data || []; appData.sessions = sessions.data || [];
     appData.sessions.forEach(s => { s.ratings = {}; s.comments = {}; });
@@ -382,22 +359,17 @@ async function loadData() {
     (allComments.data || []).forEach(c => { const s = byId.get(c.session_id); if (!s) return; if (!s.comments[c.user_id]) s.comments[c.user_id] = { f1: '', f2: '' }; s.comments[c.user_id][c.film_key] = c.content; });
 }
 
-// ---------- ЛОГИН ----------
 async function login(e) {
     e.preventDefault();
-    const usernameInput = document.getElementById('login-username');
-    const passwordInput = document.getElementById('login-password');
-    const errorEl = document.getElementById('login-error');
-    const btn = document.getElementById('login-submit');
-    const username = usernameInput.value.trim().toLowerCase();
-    const password = passwordInput.value;
-    const email = `${username}@local.net`;
+    const usernameInput = document.getElementById('login-username'); const passwordInput = document.getElementById('login-password');
+    const errorEl = document.getElementById('login-error'); const btn = document.getElementById('login-submit');
+    const username = usernameInput.value.trim().toLowerCase(); const password = passwordInput.value; const email = `${username}@local.net`;
     errorEl.classList.add('hidden'); btn.disabled = true; btn.innerText = 'Входим...';
     try {
         const { data, error } = await sb.auth.signInWithPassword({ email, password });
         if (error) throw error;
         const profile = appData.users.find(u => u.id === data.user.id);
-        if (!profile) { await sb.auth.signOut(); throw new Error('Профиль не найден в базе.'); }
+        if (!profile) { await sb.auth.signOut(); throw new Error('Профиль не найден.'); }
         currentUser = profile;
         document.getElementById('login-screen').classList.add('hidden'); document.getElementById('login-screen').classList.remove('flex');
         document.getElementById('app-screen').classList.remove('hidden');
@@ -409,9 +381,8 @@ async function login(e) {
             document.getElementById('reset-wheel-btn').classList.remove('hidden');
         }
         showTab('home');
-    } catch (err) {
-        errorEl.innerText = 'Ошибка: ' + err.message; errorEl.classList.remove('hidden');
-    } finally { btn.disabled = false; btn.innerText = 'Войти'; }
+    } catch (err) { errorEl.innerText = 'Ошибка: ' + err.message; errorEl.classList.remove('hidden'); }
+    finally { btn.disabled = false; btn.innerText = 'Войти'; }
 }
 
 async function logout() {
@@ -437,7 +408,7 @@ function showTab(tab, targetUserId = null) {
     }
 }
 
-// ---------- ГЛАВНАЯ ТАБЛИЦА ----------
+// ================= ГЛАВНАЯ ТАБЛИЦА =================
 function renderHome() {
     const theadUsers = document.getElementById('th-users'); const tbody = document.getElementById('home-table-body');
     let thHtml = '<div class="flex justify-center gap-2">';
@@ -456,8 +427,7 @@ function renderHome() {
         if (!director) return;
         
         const deleteBtn = currentUser.role === 'admin' 
-            ? `<button onclick="deleteSession(${session.id})" class="text-red-400 hover:text-red-600 p-1 rounded hover:bg-red-50 transition ml-2" title="Удалить встречу"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` 
-            : '';
+            ? `<button onclick="deleteSession(${session.id})" class="text-red-400 hover:text-red-600 p-1 rounded hover:bg-red-50 transition ml-2" title="Удалить"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '';
 
         if (!session.film1) {
             let html = `<tr class="table-row"><td class="py-6 px-6"><div class="flex justify-between items-start"><div class="font-bold text-2xl">${director.name}</div>${deleteBtn}</div><div class="text-sm text-gray-500 italic mb-2">${director.decade}</div><div class="text-sm text-yellow-600 font-medium italic">Ожидает выбора фильмов...</div>${currentUser.role === 'admin' ? `<button onclick="openEditFilms(${session.id})" class="mt-3 text-xs border border-black px-3 py-1.5 hover:bg-black hover:text-white transition rounded-lg">Вписать фильмы</button>` : ''}</td><td class="py-6 px-2 border-l border-gray-200 text-center text-gray-400 italic text-sm">—</td><td class="py-6 px-4 border-l border-gray-200 text-center text-gray-400 italic text-sm">—</td><td class="py-6 px-4 text-center text-gray-400 italic text-sm">—</td><td class="py-6 px-6 text-center text-gray-400 italic text-sm bg-gray-50">—</td><td class="py-6 px-6 text-center border-l border-gray-200">—</td></tr>`;
@@ -478,14 +448,10 @@ function renderHome() {
             const userRating = session.ratings[u.id] || { f1: null, f2: null };
             const hasComment = session.comments[u.id] && (session.comments[u.id].f1 || session.comments[u.id].f2);
             
-            // ИСПРАВЛЕНО: используем encodeURIComponent для передачи названия фильма
-            const safeFilm1 = encodeURIComponent(session.film1 || '');
-            const safeFilm2 = encodeURIComponent(session.film2 || '');
-
             userScoresHtml += `<div class="w-20 flex flex-col items-center gap-2">
                 <div class="flex flex-col gap-1 items-center">
                     ${u.id === currentUser.id
-                        ? `<button onclick="openRatingModal(${session.id}, ${u.id}, 'f1', decodeURIComponent('${safeFilm1}'))" class="rating-btn ${userRating.f1 ? 'rated' : 'empty'}">${userRating.f1 || '—'}</button><button onclick="openRatingModal(${session.id}, ${u.id}, 'f2', decodeURIComponent('${safeFilm2}'))" class="rating-btn ${userRating.f2 ? 'rated' : 'empty'}">${userRating.f2 || '—'}</button>`
+                        ? `<button onclick="openRatingModal(${session.id}, ${u.id}, 'f1')" class="rating-btn ${userRating.f1 ? 'rated' : 'empty'}">${userRating.f1 || '—'}</button><button onclick="openRatingModal(${session.id}, ${u.id}, 'f2')" class="rating-btn ${userRating.f2 ? 'rated' : 'empty'}">${userRating.f2 || '—'}</button>`
                         : `<div class="text-base font-bold ${userRating.f1 ? 'text-black' : 'text-gray-300'}">${userRating.f1 || '—'}</div><div class="text-base font-bold ${userRating.f2 ? 'text-black' : 'text-gray-300'}">${userRating.f2 || '—'}</div>`}
                 </div>${hasComment ? `<button onclick="openComments(${session.id}, '${u.id}')" class="text-[10px] text-gray-400 hover:text-black underline decoration-gray-300 underline-offset-2 transition">коммент</button>` : ''}</div>`;
         });
@@ -504,7 +470,21 @@ function renderHome() {
     safeLucide();
 }
 
-// ---------- МАСТХЕВ ----------
+// ================= МОДАЛКА ОЦЕНОК =================
+function openRatingModal(sessionId, userId, filmKey) {
+    ratingContext.sessionId = sessionId; ratingContext.userId = userId; ratingContext.filmKey = filmKey;
+    const session = appData.sessions.find(s => s.id === sessionId);
+    const filmTitle = filmKey === 'f1' ? (session.film1 || 'Фильм 1') : (session.film2 || 'Фильм 2');
+    const currentVal = session.ratings[userId] && session.ratings[userId][filmKey] ? session.ratings[userId][filmKey] : 5;
+    ratingContext.currentVal = currentVal;
+    document.getElementById('rating-modal-title').innerText = filmKey === 'f1' ? 'Фильм 1' : 'Фильм 2';
+    document.getElementById('rating-modal-film').innerText = filmTitle;
+    document.getElementById('rating-slider').value = currentVal;
+    document.getElementById('rating-display').innerText = currentVal;
+    document.getElementById('rating-modal').classList.add('active');
+}
+
+// ================= ОСТАЛЬНЫЕ ФУНКЦИИ =================
 function renderHallOfFame() {
     const directorStats = appData.directors.map(dir => {
         const dirSessions = appData.sessions.filter(s => s.director_id === dir.id && s.film1);
@@ -512,10 +492,7 @@ function renderHallOfFame() {
         let totalScore = 0, count = 0, films = [];
         dirSessions.forEach(session => {
             films = [session.film1, session.film2].filter(Boolean);
-            Object.values(session.ratings).forEach(ur => {
-                if (ur.f1) { totalScore += ur.f1; count++; }
-                if (ur.f2) { totalScore += ur.f2; count++; }
-            });
+            Object.values(session.ratings).forEach(ur => { if (ur.f1) { totalScore += ur.f1; count++; } if (ur.f2) { totalScore += ur.f2; count++; } });
         });
         if (count === 0) return null;
         return { ...dir, avg: totalScore / count, count, films };
@@ -526,10 +503,8 @@ function renderHallOfFame() {
     top3.forEach((dir, index) => {
         const isFirst = index === 0;
         const bgClass = isFirst ? 'bg-[#1a2b3c] text-white' : 'bg-white text-gray-900 border border-gray-200';
-        const titleClass = isFirst ? 'text-white' : 'text-gray-900';
-        const subClass = isFirst ? 'text-gray-300' : 'text-gray-500';
-        const numClass = isFirst ? 'text-[#cbb26a]' : 'text-gray-400';
-        const scoreClass = isFirst ? 'text-[#cbb26a]' : 'text-gray-900';
+        const titleClass = isFirst ? 'text-white' : 'text-gray-900'; const subClass = isFirst ? 'text-gray-300' : 'text-gray-500';
+        const numClass = isFirst ? 'text-[#cbb26a]' : 'text-gray-400'; const scoreClass = isFirst ? 'text-[#cbb26a]' : 'text-gray-900';
         const borderClass = isFirst ? 'border-transparent' : 'border-gray-200';
         const card = document.createElement('div');
         card.className = `${bgClass} ${borderClass} rounded-xl p-6 relative hall-card flex flex-col justify-between h-48`;
@@ -546,27 +521,10 @@ function renderHallOfFame() {
     safeLucide();
 }
 
-// ---------- МОДАЛКА ССЫЛКИ ----------
 function openLinkModal(sessionId) { linkContext.sessionId = sessionId; const session = appData.sessions.find(s => s.id === sessionId); document.getElementById('record-link-input').value = session.record_link || ''; document.getElementById('link-modal').classList.add('active'); }
 function closeLinkModal(e) { if (e && e.target !== e.currentTarget) return; document.getElementById('link-modal').classList.remove('active'); }
-async function saveRecordLink() {
-    const sessionId = linkContext.sessionId; const link = document.getElementById('record-link-input').value;
-    await sb.from('sessions').update({ record_link: link }).eq('id', sessionId);
-    await loadData(); closeLinkModal(); if (currentViewingUserId === currentUser.id) renderProfile(); else renderHome();
-}
+async function saveRecordLink() { const sessionId = linkContext.sessionId; const link = document.getElementById('record-link-input').value; await sb.from('sessions').update({ record_link: link }).eq('id', sessionId); await loadData(); closeLinkModal(); if (currentViewingUserId === currentUser.id) renderProfile(); else renderHome(); }
 
-// ---------- МОДАЛКА ОЦЕНОК ----------
-function openRatingModal(sessionId, userId, filmKey, filmTitle) {
-    ratingContext.sessionId = sessionId; ratingContext.userId = userId; ratingContext.filmKey = filmKey;
-    const session = appData.sessions.find(s => s.id === sessionId);
-    const currentVal = session.ratings[userId] && session.ratings[userId][filmKey] ? session.ratings[userId][filmKey] : 5;
-    ratingContext.currentVal = currentVal;
-    document.getElementById('rating-modal-title').innerText = filmKey === 'f1' ? 'Фильм 1' : 'Фильм 2';
-    document.getElementById('rating-modal-film').innerText = filmTitle;
-    document.getElementById('rating-slider').value = currentVal;
-    document.getElementById('rating-display').innerText = currentVal;
-    document.getElementById('rating-modal').classList.add('active');
-}
 function updateRatingDisplay(val) { document.getElementById('rating-display').innerText = val; ratingContext.currentVal = parseFloat(val); }
 async function confirmRating() {
     const { sessionId, userId, filmKey, currentVal } = ratingContext;
@@ -577,13 +535,10 @@ async function confirmRating() {
 }
 function closeRatingModal(e) { if (e && e.target !== e.currentTarget) return; document.getElementById('rating-modal').classList.remove('active'); }
 
-// ---------- КОММЕНТАРИИ ----------
 function openComments(sessionId, userId) {
     const session = appData.sessions.find(s => s.id === sessionId); const user = appData.users.find(u => u.id === userId); const dir = appData.directors.find(d => d.id === session.director_id); const comments = session.comments[userId] || {};
-    document.getElementById('modal-title').innerText = getRuName(user.username);
-    document.getElementById('modal-subtitle').innerText = `Мнение о работах ${dir.name}`;
-    const avContainer = document.getElementById('modal-avatar');
-    const url = getAvatarUrl(user.username);
+    document.getElementById('modal-title').innerText = getRuName(user.username); document.getElementById('modal-subtitle').innerText = `Мнение о работах ${dir.name}`;
+    const avContainer = document.getElementById('modal-avatar'); const url = getAvatarUrl(user.username);
     avContainer.innerHTML = url ? `<img src="${url}" class="w-full h-full object-cover object-top">` : `<div class="w-full h-full flex items-center justify-center text-2xl bg-gray-100">${user.avatar || '👤'}</div>`;
     document.getElementById('modal-film1-title').innerHTML = `<i data-lucide="film" class="w-4 h-4"></i> ${session.film1 || 'Фильм 1'}`;
     document.getElementById('modal-comment1').innerText = comments.f1 || 'Пользователь не оставил комментарий.';
@@ -593,121 +548,72 @@ function openComments(sessionId, userId) {
 }
 function closeCommentModal(e) { if (e && e.target !== e.currentTarget) return; document.getElementById('comment-modal').classList.remove('active'); }
 
-// ---------- РЕДАКТИРОВАНИЕ И УДАЛЕНИЕ СЕССИЙ ----------
 async function openEditFilms(sessionId) {
-    const session = appData.sessions.find(s => s.id === sessionId);
-    const film1 = prompt("Введите первый фильм:", session.film1 || ''); if (film1 === null) return;
-    const film2 = prompt("Введите второй фильм:", session.film2 || ''); if (film2 === null) return;
-    await sb.from('sessions').update({ film1: film1, film2: film2 }).eq('id', sessionId);
-    await loadData(); renderHome();
+    if (currentUser.role !== 'admin') return; // Защита
+    const session = appData.sessions.find(s => s.id === sessionId); const film1 = prompt("Введите первый фильм:", session.film1 || ''); if (film1 === null) return; const film2 = prompt("Введите второй фильм:", session.film2 || ''); if (film2 === null) return; await sb.from('sessions').update({ film1: film1, film2: film2 }).eq('id', sessionId); await loadData(); renderHome();
 }
 
 async function deleteSession(sessionId) {
-    if (!confirm('Вы уверены, что хотите удалить эту встречу? Оценки и комментарии тоже удалятся, а режиссёр вернётся в пул.')) return;
+    if (currentUser.role !== 'admin') return; // Защита
+    if (!confirm('Удалить эту встречу?')) return;
     const session = appData.sessions.find(s => s.id === sessionId);
-    
     await sb.from('ratings').delete().eq('session_id', sessionId);
     await sb.from('comments').delete().eq('session_id', sessionId);
     await sb.from('sessions').delete().eq('id', sessionId);
-    
-    if (session && session.director_id) {
-        await sb.from('directors').update({ booked_by: null }).eq('id', session.director_id);
-    }
-    
+    if (session && session.director_id) await sb.from('directors').update({ booked_by: null }).eq('id', session.director_id);
     await loadData(); renderHome(); drawWheel(); renderHallOfFame();
 }
 
 async function resetWheelBookings() {
-    if (!confirm('Сбросить ВСЕ активные брони? Режиссёры, которые уже выпали на колесе, останутся в таблице.')) return;
+    if (currentUser.role !== 'admin') return; // Защита
+    if (!confirm('Сбросить ВСЕ активные брони?')) return;
     const usedDirectors = appData.sessions.map(s => s.director_id);
     const bookedDirectors = appData.directors.filter(d => d.booked_by !== null && !usedDirectors.includes(d.id));
-    
-    if (bookedDirectors.length === 0) return alert('Нет активных броней для сброса.');
-    
-    for (const dir of bookedDirectors) {
-        await sb.from('directors').update({ booked_by: null }).eq('id', dir.id);
-    }
-    
-    await loadData(); drawWheel(); renderProfile();
-    alert('Все активные брони сброшены.');
+    if (bookedDirectors.length === 0) return alert('Нет активных броней.');
+    for (const dir of bookedDirectors) await sb.from('directors').update({ booked_by: null }).eq('id', dir.id);
+    await loadData(); drawWheel(); renderProfile(); alert('Все активные брони сброшены.');
 }
 
-// ---------- ДОБАВЛЕНИЕ ВСТРЕЧИ ----------
-function toggleAddSession() {
-    const form = document.getElementById('add-session-form'); form.classList.toggle('hidden');
-    if (!form.classList.contains('hidden')) {
-        const select = document.getElementById('new-session-director'); select.innerHTML = '<option value="">Выберите режиссёра...</option>';
-        const usedDirectors = appData.sessions.map(s => s.director_id);
-        appData.directors.filter(d => !usedDirectors.includes(d.id)).forEach(d => { select.innerHTML += `<option value="${d.id}">${d.name}</option>`; });
-        document.getElementById('new-session-date').valueAsDate = new Date();
-    }
-}
-async function addSessionManually() {
-    const directorId = parseInt(document.getElementById('new-session-director').value); const date = document.getElementById('new-session-date').value;
-    if (!directorId || !date) return alert('Заполните поля');
-    await sb.from('sessions').insert({ director_id: directorId, date: date, film1: '', film2: '', record_link: '' });
-    await loadData(); toggleAddSession(); renderHome(); drawWheel();
-}
+function toggleAddSession() { if (currentUser.role !== 'admin') return; const form = document.getElementById('add-session-form'); form.classList.toggle('hidden'); if (!form.classList.contains('hidden')) { const select = document.getElementById('new-session-director'); select.innerHTML = '<option value="">Выберите режиссёра...</option>'; const usedDirectors = appData.sessions.map(s => s.director_id); appData.directors.filter(d => !usedDirectors.includes(d.id)).forEach(d => { select.innerHTML += `<option value="${d.id}">${d.name}</option>`; }); document.getElementById('new-session-date').valueAsDate = new Date(); } }
+async function addSessionManually() { if (currentUser.role !== 'admin') return; const directorId = parseInt(document.getElementById('new-session-director').value); const date = document.getElementById('new-session-date').value; if (!directorId || !date) return alert('Заполните поля'); await sb.from('sessions').insert({ director_id: directorId, date: date, film1: '', film2: '', record_link: '' }); await loadData(); toggleAddSession(); renderHome(); drawWheel(); }
 
-// ---------- ЛИЧНЫЙ КАБИНЕТ ----------
 async function renderProfile() {
-    const isOwnProfile = (currentViewingUserId === currentUser.id);
-    const targetUser = appData.users.find(u => u.id === currentViewingUserId);
-    if (!targetUser) return;
-
-    document.getElementById('profile-name').innerText = getRuName(targetUser.username);
-    document.getElementById('profile-subtitle').innerText = isOwnProfile ? 'Ваш личный кабинет' : 'Профиль участника';
-    
-    const posterContainer = document.getElementById('profile-poster-img');
-    const avatarUrl = getAvatarUrl(targetUser.username);
-    if (avatarUrl) posterContainer.innerHTML = `<img src="${avatarUrl}" class="w-full h-full object-contain object-bottom drop-shadow-lg" alt="${getRuName(targetUser.username)}">`;
+    const isOwnProfile = (currentViewingUserId === currentUser.id); const targetUser = appData.users.find(u => u.id === currentViewingUserId); if (!targetUser) return;
+    document.getElementById('profile-name').innerText = getRuName(targetUser.username); document.getElementById('profile-subtitle').innerText = isOwnProfile ? 'Ваш личный кабинет' : 'Профиль участника';
+    const posterContainer = document.getElementById('profile-poster-img'); const avatarUrl = getAvatarUrl(targetUser.username);
+    if (avatarUrl) posterContainer.innerHTML = `<img src="${avatarUrl}" class="w-full h-full object-contain object-bottom drop-shadow-lg">`;
     else posterContainer.innerHTML = `<div class="w-full h-full flex items-center justify-center text-8xl bg-gray-100">${targetUser.avatar || '👤'}</div>`;
-
     const commentsContainer = document.getElementById('user-all-comments'); commentsContainer.innerHTML = ''; let hasComments = false;
     appData.sessions.forEach(session => {
         const comments = session.comments[targetUser.id];
         if (comments && (comments.f1 || comments.f2)) {
-            hasComments = true;
-            const dir = appData.directors.find(d => d.id === session.director_id);
-            commentsContainer.innerHTML += `<div class="bg-white/80 backdrop-blur border border-gray-200 p-6 rounded-2xl shadow-sm mb-4"><div class="flex justify-between items-center mb-4 border-b border-gray-100 pb-2"><h4 class="text-xl font-bold">${dir ? dir.name : 'Неизвестный режиссёр'}</h4><span class="text-xs text-gray-400 font-mono bg-gray-100 px-2 py-1 rounded">${session.date || ''}</span></div><div class="space-y-4">${comments.f1 ? `<div><div class="flex items-center gap-2 text-sm font-semibold mb-1"><i data-lucide="film" class="w-4 h-4"></i> ${session.film1 || 'Фильм 1'}</div><p class="text-gray-700 text-sm leading-relaxed bg-gray-50 p-3 rounded-lg border border-gray-100">${comments.f1}</p></div>` : ''}${comments.f2 ? `<div><div class="flex items-center gap-2 text-sm font-semibold mb-1"><i data-lucide="film" class="w-4 h-4"></i> ${session.film2 || 'Фильм 2'}</div><p class="text-gray-700 text-sm leading-relaxed bg-gray-50 p-3 rounded-lg border border-gray-100">${comments.f2}</p></div>` : ''}</div></div>`;
+            hasComments = true; const dir = appData.directors.find(d => d.id === session.director_id);
+            commentsContainer.innerHTML += `<div class="bg-white/80 backdrop-blur border border-gray-200 p-6 rounded-2xl shadow-sm mb-4"><div class="flex justify-between items-center mb-4 border-b border-gray-100 pb-2"><h4 class="text-xl font-bold">${dir ? dir.name : 'Неизвестный'}</h4><span class="text-xs text-gray-400 font-mono bg-gray-100 px-2 py-1 rounded">${session.date || ''}</span></div><div class="space-y-4">${comments.f1 ? `<div><div class="flex items-center gap-2 text-sm font-semibold mb-1"><i data-lucide="film" class="w-4 h-4"></i> ${session.film1 || 'Фильм 1'}</div><p class="text-gray-700 text-sm leading-relaxed bg-gray-50 p-3 rounded-lg border border-gray-100">${comments.f1}</p></div>` : ''}${comments.f2 ? `<div><div class="flex items-center gap-2 text-sm font-semibold mb-1"><i data-lucide="film" class="w-4 h-4"></i> ${session.film2 || 'Фильм 2'}</div><p class="text-gray-700 text-sm leading-relaxed bg-gray-50 p-3 rounded-lg border border-gray-100">${comments.f2}</p></div>` : ''}</div></div>`;
         }
     });
     if (!hasComments) commentsContainer.innerHTML = '<div class="text-gray-400 italic text-center py-10 bg-gray-50 rounded-2xl border border-gray-100">Пользователь пока не оставил ни одного комментария.</div>';
-
     const bookingSection = document.getElementById('booking-section');
     if (isOwnProfile) {
         bookingSection.classList.remove('hidden');
         const myActiveBooking = appData.directors.find(d => d.booked_by === currentUser.id && !appData.sessions.some(s => s.director_id === d.id));
         const activeBookingContainer = document.getElementById('my-active-booking');
-        
         if (myActiveBooking) {
             const sub = appData.subseasons.find(s => s.id === myActiveBooking.subseason_id); const season = appData.seasons.find(s => s.id === sub?.season_id);
             activeBookingContainer.innerHTML = `<div class="bg-indigo-50 border border-indigo-200 p-6 rounded-2xl shadow-sm flex items-center justify-between"><div><h4 class="text-sm font-bold text-indigo-800 uppercase tracking-wider mb-1">Ваша бронь на колесе</h4><h3 class="text-2xl font-bold text-indigo-950 serif-font">${myActiveBooking.name}</h3><p class="text-sm text-indigo-600 mt-1">${season?.title || ''} • ${sub?.name || ''}</p></div><button onclick="cancelBooking(${myActiveBooking.id})" class="bg-white border border-red-200 text-red-600 px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-50 transition shadow-sm flex items-center gap-2"><i data-lucide="x" class="w-4 h-4"></i> Отменить бронь</button></div>`;
-        } else {
-            activeBookingContainer.innerHTML = `<div class="bg-gray-100 border border-gray-200 p-6 rounded-2xl flex items-center justify-between"><div><h4 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-1">Ваша бронь</h4><h3 class="text-lg font-medium text-gray-500">Нет активной брони</h3></div></div>`;
-        }
-
+        } else { activeBookingContainer.innerHTML = `<div class="bg-gray-100 border border-gray-200 p-6 rounded-2xl flex items-center justify-between"><div><h4 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-1">Ваша бронь</h4><h3 class="text-lg font-medium text-gray-500">Нет активной брони</h3></div></div>`; }
         const seasonSelect = document.getElementById('book-season'); if (seasonSelect.options.length <= 1) { appData.seasons.forEach(s => { seasonSelect.innerHTML += `<option value="${s.id}">${s.title}</option>`; }); }
-
-        const sortedSessions = [...appData.sessions].sort((a, b) => b.id - a.id);
-        const currentSession = sortedSessions.find(s => s.film1);
-        const currentDirector = currentSession ? appData.directors.find(d => d.id === currentSession.director_id) : null;
+        const sortedSessions = [...appData.sessions].sort((a, b) => b.id - a.id); const currentSession = sortedSessions.find(s => s.film1); const currentDirector = currentSession ? appData.directors.find(d => d.id === currentSession.director_id) : null;
         const bookingCard = document.getElementById('current-booking-card'); const bookingForm = document.getElementById('booking-form');
-
         if (currentSession && currentDirector) {
             const sub = appData.subseasons.find(s => s.id === currentDirector.subseason_id); const season = appData.seasons.find(s => s.id === sub?.season_id);
-            document.getElementById('booking-director-name').innerText = currentDirector.name;
-            document.getElementById('booking-director-context').innerText = `${season?.title || ''} • ${sub?.name || ''}`;
+            document.getElementById('booking-director-name').innerText = currentDirector.name; document.getElementById('booking-director-context').innerText = `${season?.title || ''} • ${sub?.name || ''}`;
             const comments = currentSession.comments[currentUser.id] || { f1: '', f2: '' };
             document.getElementById('label-film1').innerText = currentSession.film1 || 'Не выбран'; document.getElementById('label-film2').innerText = currentSession.film2 || 'Не выбран';
             document.getElementById('comment-film1').value = comments.f1 || ''; document.getElementById('comment-film2').value = comments.f2 || '';
             bookingCard.classList.remove('hidden'); bookingCard.dataset.sessionId = currentSession.id;
             if (!myActiveBooking) bookingForm.classList.remove('hidden'); else bookingForm.classList.add('hidden');
-        } else {
-            bookingCard.classList.add('hidden'); bookingForm.classList.remove('hidden');
-        }
+        } else { bookingCard.classList.add('hidden'); bookingForm.classList.remove('hidden'); }
     } else { bookingSection.classList.add('hidden'); }
-
     let totalScore = 0, count = 0, decades = {};
     appData.sessions.forEach(session => {
         const ur = session.ratings[targetUser.id];
@@ -715,26 +621,17 @@ async function renderProfile() {
         const dir = appData.directors.find(d => d.id === session.director_id);
         if (dir && dir.decade) { decades[dir.decade] = (decades[dir.decade] || 0) + 1; }
     });
-    document.getElementById('stat-avg').innerText = count ? (totalScore / count).toFixed(1) : '—';
-    document.getElementById('stat-count').innerText = count;
+    document.getElementById('stat-avg').innerText = count ? (totalScore / count).toFixed(1) : '—'; document.getElementById('stat-count').innerText = count;
     const decadesEl = document.getElementById('stat-decades'); decadesEl.innerHTML = '';
     const maxDecadeCount = Math.max(...Object.values(decades), 1);
-    Object.entries(decades).sort((a, b) => b[1] - a[1]).forEach(([decade, c]) => {
-        const percent = (c / maxDecadeCount) * 100;
-        decadesEl.innerHTML += `<div><div class="flex justify-between text-xs mb-1"><span class="text-gray-800 font-medium">${decade}</span><span class="text-gray-400 font-semibold">${c}</span></div><div class="w-full bg-gray-200 h-1 rounded-full overflow-hidden"><div class="bg-[#1a1a1a] h-1 rounded-full" style="width: ${percent}%"></div></div></div>`;
-    });
+    Object.entries(decades).sort((a, b) => b[1] - a[1]).forEach(([decade, c]) => { const percent = (c / maxDecadeCount) * 100; decadesEl.innerHTML += `<div><div class="flex justify-between text-xs mb-1"><span class="text-gray-800 font-medium">${decade}</span><span class="text-gray-400 font-semibold">${c}</span></div><div class="w-full bg-gray-200 h-1 rounded-full overflow-hidden"><div class="bg-[#1a1a1a] h-1 rounded-full" style="width: ${percent}%"></div></div></div>`; });
     safeLucide();
 }
 
-async function cancelBooking(directorId) {
-    if (!confirm('Вы уверены, что хотите отменить бронь? Режиссёр вернётся в общий пул.')) return;
-    await sb.from('directors').update({ booked_by: null }).eq('id', directorId);
-    await loadData(); renderProfile(); drawWheel();
-}
+async function cancelBooking(directorId) { if (!confirm('Отменить бронь?')) return; await sb.from('directors').update({ booked_by: null }).eq('id', directorId); await loadData(); renderProfile(); drawWheel(); }
 
 async function saveComments(ev) {
-    const bookingCard = document.getElementById('current-booking-card'); const sessionId = parseInt(bookingCard.dataset.sessionId);
-    if (!sessionId) return alert('Фильмы ещё не назначены!');
+    const bookingCard = document.getElementById('current-booking-card'); const sessionId = parseInt(bookingCard.dataset.sessionId); if (!sessionId) return alert('Фильмы ещё не назначены!');
     const f1 = document.getElementById('comment-film1').value; const f2 = document.getElementById('comment-film2').value;
     const { data: existing1 } = await sb.from('comments').select('id').eq('session_id', sessionId).eq('user_id', currentUser.id).eq('film_key', 'f1').maybeSingle();
     if (existing1) { await sb.from('comments').update({ content: f1 }).eq('id', existing1.id); } else if (f1) { await sb.from('comments').insert({ session_id: sessionId, user_id: currentUser.id, film_key: 'f1', content: f1 }); }
@@ -744,103 +641,40 @@ async function saveComments(ev) {
     const btn = ev?.target || null; if (btn) { const orig = btn.innerText; btn.innerText = 'Сохранено ✓'; btn.classList.add('bg-green-600'); setTimeout(() => { btn.innerText = orig; btn.classList.remove('bg-green-600'); }, 2000); }
 }
 
-// ---------- ПОИСК И ФИЛЬТРЫ ----------
 function globalSearchDirectors() {
-    const query = document.getElementById('global-search').value.toLowerCase().trim();
-    const resultsDiv = document.getElementById('global-results');
-    
-    if (query.length < 2) {
-        resultsDiv.classList.add('hidden');
-        resultsDiv.innerHTML = '';
-        return;
-    }
-
+    const query = document.getElementById('global-search').value.toLowerCase().trim(); const resultsDiv = document.getElementById('global-results');
+    if (query.length < 2) { resultsDiv.classList.add('hidden'); resultsDiv.innerHTML = ''; return; }
     const usedDirectors = appData.sessions.map(s => s.director_id);
-    const matches = appData.directors.filter(d => 
-        d.name.toLowerCase().includes(query) && 
-        d.booked_by === null && 
-        !usedDirectors.includes(d.id)
-    ).slice(0, 50);
-
-    resultsDiv.innerHTML = '';
-    resultsDiv.classList.remove('hidden');
-
-    if (matches.length === 0) {
-        resultsDiv.innerHTML = '<div class="p-4 text-sm text-gray-400 text-center italic">Ничего не найдено</div>';
-        return;
-    }
-
+    const matches = appData.directors.filter(d => d.name.toLowerCase().includes(query) && d.booked_by === null && !usedDirectors.includes(d.id)).slice(0, 50);
+    resultsDiv.innerHTML = ''; resultsDiv.classList.remove('hidden');
+    if (matches.length === 0) { resultsDiv.innerHTML = '<div class="p-4 text-sm text-gray-400 text-center italic">Ничего не найдено</div>'; return; }
     matches.forEach(dir => {
-        const sub = appData.subseasons.find(s => s.id === dir.subseason_id);
-        const season = sub ? appData.seasons.find(s => s.id === sub.season_id) : null;
-        const info = getDirectorInfo(dir.name);
-        
-        const div = document.createElement('div');
-        div.className = 'p-4 hover:bg-gray-50 cursor-pointer transition group border-b border-gray-100 last:border-0';
-        div.onclick = () => bookDirector(dir.id);
-        div.innerHTML = `
-            <div class="flex items-start justify-between gap-4">
-                <div class="flex-1">
-                    <div class="font-bold text-gray-900 group-hover:underline decoration-1 underline-offset-2 text-lg">${dir.name}</div>
-                    <div class="text-xs text-gray-400 mt-0.5">${dir.decade} • ${season?.title || '?'} → ${sub?.name || '?'}</div>
-                    ${info ? `<div class="mt-2 text-xs text-gray-600 bg-gray-50 p-2 rounded border border-gray-100 italic">${info}</div>` : ''}
-                </div>
-                <span class="text-xs font-medium text-gray-400 group-hover:text-black shrink-0 mt-1">Выбрать →</span>
-            </div>
-        `;
+        const sub = appData.subseasons.find(s => s.id === dir.subseason_id); const season = sub ? appData.seasons.find(s => s.id === sub.season_id) : null; const info = getDirectorInfo(dir.name);
+        const div = document.createElement('div'); div.className = 'p-4 hover:bg-gray-50 cursor-pointer transition group border-b border-gray-100 last:border-0'; div.onclick = () => bookDirector(dir.id);
+        div.innerHTML = `<div class="flex items-start justify-between gap-4"><div class="flex-1"><div class="font-bold text-gray-900 group-hover:underline decoration-1 underline-offset-2 text-lg">${dir.name}</div><div class="text-xs text-gray-400 mt-0.5">${dir.decade} • ${season?.title || '?'} → ${sub?.name || '?'}</div>${info ? `<div class="mt-2 text-xs text-gray-600 bg-gray-50 p-2 rounded border border-gray-100 italic">${info}</div>` : ''}</div><span class="text-xs font-medium text-gray-400 group-hover:text-black shrink-0 mt-1">Выбрать →</span></div>`;
         resultsDiv.appendChild(div);
     });
 }
 
 function updateSubseasons() {
-    const seasonId = parseInt(document.getElementById('book-season').value);
-    const subSelect = document.getElementById('book-subseason');
-    const pool = document.getElementById('director-pool');
-    
-    subSelect.innerHTML = '<option value="">Выберите...</option>';
-    pool.innerHTML = '';
-    
-    if (!seasonId) {
-        subSelect.disabled = true;
-        return;
-    }
-    
+    const seasonId = parseInt(document.getElementById('book-season').value); const subSelect = document.getElementById('book-subseason'); const pool = document.getElementById('director-pool');
+    subSelect.innerHTML = '<option value="">Выберите...</option>'; pool.innerHTML = '';
+    if (!seasonId) { subSelect.disabled = true; return; }
     const subs = appData.subseasons.filter(s => s.season_id === seasonId);
-    subs.forEach(s => {
-        subSelect.innerHTML += `<option value="${s.id}">${s.name}</option>`;
-    });
+    subs.forEach(s => { subSelect.innerHTML += `<option value="${s.id}">${s.name}</option>`; });
     subSelect.disabled = false;
 }
 
 function filterDirectors() {
-    const subseasonId = parseInt(document.getElementById('book-subseason').value);
-    const pool = document.getElementById('director-pool');
-    const usedDirectors = appData.sessions.map(s => s.director_id);
-    
-    if (!subseasonId) {
-        pool.innerHTML = '<div class="text-sm text-gray-400 text-center py-4 italic">Сначала выберите подсезон</div>';
-        return;
-    }
-
+    const subseasonId = parseInt(document.getElementById('book-subseason').value); const pool = document.getElementById('director-pool'); const usedDirectors = appData.sessions.map(s => s.director_id);
+    if (!subseasonId) { pool.innerHTML = '<div class="text-sm text-gray-400 text-center py-4 italic">Сначала выберите подсезон</div>'; return; }
     const directors = appData.directors.filter(d => d.subseason_id === subseasonId && d.booked_by === null && !usedDirectors.includes(d.id));
-
     pool.innerHTML = '';
     if (directors.length === 0) { pool.innerHTML = '<div class="text-sm text-gray-400 text-center py-4 italic">Ничего не найдено</div>'; return; }
-    
-    // Добавлено описание режиссёров в списке фильтров
     directors.forEach(dir => {
         const info = getDirectorInfo(dir.name);
-        const div = document.createElement('div'); 
-        div.className = 'flex items-start justify-between p-4 hover:bg-gray-50 cursor-pointer transition group gap-4'; 
-        div.onclick = () => bookDirector(dir.id);
-        div.innerHTML = `
-            <div class="flex-1">
-                <div class="font-bold text-gray-900 group-hover:underline decoration-1 underline-offset-2">${dir.name}</div>
-                <div class="text-xs text-gray-400">${dir.decade}</div>
-                ${info ? `<div class="mt-1 text-xs text-gray-500 italic leading-snug">${info}</div>` : ''}
-            </div>
-            <span class="text-xs font-medium text-gray-400 group-hover:text-black shrink-0 mt-1">Выбрать →</span>
-        `;
+        const div = document.createElement('div'); div.className = 'flex items-start justify-between p-4 hover:bg-gray-50 cursor-pointer transition group gap-4'; div.onclick = () => bookDirector(dir.id);
+        div.innerHTML = `<div class="flex-1"><div class="font-bold text-gray-900 group-hover:underline decoration-1 underline-offset-2">${dir.name}</div><div class="text-xs text-gray-400">${dir.decade}</div>${info ? `<div class="mt-1 text-xs text-gray-500 italic leading-snug">${info}</div>` : ''}</div><span class="text-xs font-medium text-gray-400 group-hover:text-black shrink-0 mt-1">Выбрать →</span>`;
         pool.appendChild(div);
     });
 }
@@ -849,11 +683,9 @@ async function bookDirector(id) {
     const { data: updated, error } = await sb.from('directors').update({ booked_by: currentUser.id }).eq('id', id).is('booked_by', null).select();
     if (error || !updated || updated.length === 0) { alert('Упс! Этого режиссёра только что забрал кто-то другой.'); await loadData(); filterDirectors(); return; }
     await loadData(); renderProfile(); drawWheel(); filterDirectors();
-    document.getElementById('global-search').value = '';
-    document.getElementById('global-results').classList.add('hidden');
+    document.getElementById('global-search').value = ''; document.getElementById('global-results').classList.add('hidden');
 }
 
-// ---------- КОЛЕСО ----------
 function drawWheel() {
     const canvas = document.getElementById('wheel'); const ctx = canvas.getContext('2d');
     const centerX = canvas.width / 2; const centerY = canvas.height / 2; const radius = Math.min(centerX, centerY) - 10;
@@ -919,7 +751,6 @@ async function spinWheel() {
     }, 4000);
 }
 
-// ---------- ИНИЦИАЛИЗАЦИЯ ----------
 async function init() {
     document.getElementById('loading-screen').classList.add('hidden');
     document.getElementById('login-screen').classList.remove('hidden'); document.getElementById('login-screen').classList.add('flex');
