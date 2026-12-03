@@ -149,7 +149,14 @@
                             </div>
                         </div>
                         <div id="booking-form" class="bg-white/60 backdrop-blur p-8 rounded-2xl border border-gray-200">
-                            <div class="mb-8 pb-8 border-b border-gray-200"><h4 class="text-lg font-bold mb-4 flex items-center gap-2"><i data-lucide="search" class="w-5 h-5"></i> Поиск по имени</h4><div class="relative"><i data-lucide="search" class="absolute left-4 top-3.5 w-5 h-5 text-gray-400"></i><input type="text" id="global-search" oninput="globalSearchDirectors()" placeholder="Начните вводить фамилию..." class="w-full bg-white border border-gray-300 pl-12 pr-4 py-3 outline-none focus:border-black rounded-lg"></div><div id="global-results" class="mt-2 max-h-80 overflow-y-auto border border-gray-200 divide-y divide-gray-100 bg-white rounded-xl hidden"></div></div>
+                            <div class="mb-8 pb-8 border-b border-gray-200"><h4 class="text-lg font-bold mb-4 flex items-center gap-2"><i data-lucide="search" class="w-5 h-5"></i> Поиск по имени</h4>
+                                <div class="relative">
+                                    <i data-lucide="search" class="absolute left-4 top-3.5 w-5 h-5 text-gray-400"></i>
+                                    <input type="text" id="global-search" oninput="globalSearchDirectors()" placeholder="Начните вводить фамилию..." class="w-full bg-white border border-gray-300 pl-12 pr-32 py-3 outline-none focus:border-black rounded-lg">
+                                    <button type="button" onclick="openCustomDirectorModal()" class="absolute right-2 top-2 bg-[#1a1a1a] text-white px-3 py-2 rounded-lg text-xs font-semibold hover:bg-gray-800 transition whitespace-nowrap">+ Ноунейм</button>
+                                </div>
+                                <div id="global-results" class="mt-2 max-h-80 overflow-y-auto border border-gray-200 divide-y divide-gray-100 bg-white rounded-xl hidden"></div>
+                            </div>
                             <div><h4 class="text-lg font-bold mb-4 flex items-center gap-2"><i data-lucide="layout-grid" class="w-5 h-5"></i> Выбор по сезонам</h4><p class="text-gray-500 mb-6 text-sm">Выберите сезон, затем подсезон, чтобы увидеть всех его режиссёров.</p>
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6"><div><label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Сезон</label><select id="book-season" onchange="updateSubseasons()" class="w-full bg-white border border-gray-300 px-4 py-3 outline-none focus:border-black rounded-lg"><option value="">Выберите...</option></select></div><div><label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Подсезон</label><select id="book-subseason" onchange="filterDirectors()" disabled class="w-full bg-white border border-gray-300 px-4 py-3 outline-none focus:border-black disabled:opacity-50 rounded-lg"><option value="">Сначала сезон</option></select></div></div>
                                 <div id="director-pool" class="max-h-60 overflow-y-auto border border-gray-200 divide-y divide-gray-100 bg-white rounded-xl"></div>
@@ -167,6 +174,19 @@
 <div id="comment-modal" class="modal" onclick="closeCommentModal(event)"><div class="bg-white p-8 max-w-lg w-full mx-4 border border-gray-200 shadow-2xl rounded-2xl" onclick="event.stopPropagation()"><div class="flex justify-between items-start mb-6"><div class="flex items-center gap-4"><div id="modal-avatar" class="w-16 h-20 rounded-lg overflow-hidden bg-gray-100 border border-gray-200"></div><div><h3 id="modal-title" class="text-2xl font-bold">Имя</h3><p id="modal-subtitle" class="text-sm text-gray-500 serif-font italic">Комментарии</p></div></div><button onclick="closeCommentModal()" class="text-gray-400 hover:text-black transition"><i data-lucide="x" class="w-6 h-6"></i></button></div><div class="space-y-6"><div><h4 id="modal-film1-title" class="font-semibold text-sm mb-2 flex items-center gap-2"><i data-lucide="film" class="w-4 h-4"></i> Фильм 1</h4><p id="modal-comment1" class="text-gray-700 text-sm leading-relaxed bg-gray-50 p-4 border border-gray-100 rounded-xl">Нет комментария</p></div><div><h4 id="modal-film2-title" class="font-semibold text-sm mb-2 flex items-center gap-2"><i data-lucide="film" class="w-4 h-4"></i> Фильм 2</h4><p id="modal-comment2" class="text-gray-700 text-sm leading-relaxed bg-gray-50 p-4 border border-gray-100 rounded-xl">Нет комментария</p></div></div></div></div>
 
 <div id="link-modal" class="modal" onclick="closeLinkModal(event)"><div class="bg-white p-8 max-w-md w-full mx-4 border border-gray-200 shadow-2xl rounded-2xl text-center" onclick="event.stopPropagation()"><h3 class="text-xl font-bold mb-4">Ссылка на запись</h3><p class="text-sm text-gray-500 mb-6">Вставьте ссылку на видеозапись встречи</p><input type="url" id="record-link-input" placeholder="https://..." class="w-full bg-gray-50 border border-gray-300 p-3 rounded-lg mb-6 outline-none focus:border-black"><div class="flex justify-between gap-4"><button onclick="closeLinkModal()" class="flex-1 py-3 border border-gray-300 rounded-xl text-gray-600 hover:bg-gray-50 transition font-medium">Отмена</button><button onclick="saveRecordLink()" class="flex-1 py-3 bg-[#1a1a1a] text-white rounded-xl hover:bg-gray-800 transition font-medium shadow-md">Сохранить</button></div></div></div>
+
+<div id="custom-director-modal" class="modal" onclick="closeCustomDirectorModal(event)">
+    <div class="bg-white p-8 max-w-md w-full mx-4 border border-gray-200 shadow-2xl rounded-2xl" onclick="event.stopPropagation()">
+        <h3 class="text-xl font-bold mb-1">Добавить ноунейма</h3>
+        <p class="text-sm text-gray-500 mb-6">Режиссёр сразу попадёт на колесо как ваша бронь.</p>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Имя режиссёра</label>
+        <input type="text" id="custom-director-name" placeholder="Например: Иван Иванов" class="w-full bg-gray-50 border border-gray-300 px-4 py-3 rounded-lg mb-6 outline-none focus:border-black">
+        <div class="flex justify-between gap-4">
+            <button onclick="closeCustomDirectorModal()" class="flex-1 py-3 border border-gray-300 rounded-xl text-gray-600 hover:bg-gray-50 transition font-medium">Отмена</button>
+            <button onclick="saveCustomDirector()" class="flex-1 py-3 bg-[#1a1a1a] text-white rounded-xl hover:bg-gray-800 transition font-medium shadow-md">Добавить</button>
+        </div>
+    </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
