@@ -144,6 +144,18 @@ function renderHome() {
     safeLucide();
 }
 
+// --- ИСПРАВЛЕННАЯ ФУНКЦИЯ ОТКРЫТИЯ ОЦЕНКИ ---
+function openRatingModal(sessionId, userId, filmKey) {
+    ratingContext = { sessionId, userId, filmKey };
+    const s = appData.sessions.find(x => x.id === sessionId);
+    document.getElementById('rating-modal-title').innerText = filmKey === 'f1' ? 'Фильм 1' : 'Фильм 2';
+    document.getElementById('rating-modal-film').innerText = filmKey === 'f1' ? (s.film1 || '...') : (s.film2 || '...');
+    const v = s.ratings[userId] && s.ratings[userId][filmKey] ? s.ratings[userId][filmKey] : 5;
+    document.getElementById('rating-slider').value = v;
+    document.getElementById('rating-display').innerText = v;
+    document.getElementById('rating-modal').classList.add('active');
+}
+
 function renderHallOfFame() {
     const directorStats = appData.directors.map(dir => {
         const dirSessions = appData.sessions.filter(s => s.director_id === dir.id && s.film1);
@@ -185,16 +197,6 @@ function closeLinkModal(e) { if (e && e.target !== e.currentTarget) return; docu
 async function saveRecordLink() { const sessionId = linkContext.sessionId; const link = document.getElementById('record-link-input').value; await sb.from('sessions').update({ record_link: link }).eq('id', sessionId); await loadData(); closeLinkModal(); if (currentViewingUserId === currentUser.id) renderProfile(); else renderHome(); }
 
 function updateRatingDisplay(val) { document.getElementById('rating-display').innerText = val; }
-function openRatingModal(sessionId, userId, filmKey) {
-    ratingContext = { sessionId, userId, filmKey };
-    const s = appData.sessions.find(x => x.id === sessionId);
-    document.getElementById('rating-modal-title').innerText = filmKey === 'f1' ? 'Фильм 1' : 'Фильм 2';
-    document.getElementById('rating-modal-film').innerText = filmKey === 'f1' ? (s.film1 || '...') : (s.film2 || '...');
-    const v = s.ratings[userId] && s.ratings[userId][filmKey] ? s.ratings[userId][filmKey] : 5;
-    document.getElementById('rating-slider').value = v;
-    document.getElementById('rating-display').innerText = v;
-    document.getElementById('rating-modal').classList.add('active');
-}
 async function confirmRating() {
     const val = parseFloat(document.getElementById('rating-slider').value);
     const { sessionId, userId, filmKey } = ratingContext;
