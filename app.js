@@ -6,12 +6,14 @@ let appData = { users: [], seasons: [], subseasons: [], directors: [], sessions:
 let currentUser = null;
 let currentViewingUserId = null;
 let wheelRotation = 0;
+let isSpinning = false;
+let lightPhase = 0;
 let ratingContext = { sessionId: null, userId: null, filmKey: null };
 let linkContext = { sessionId: null };
 
 // Обновил словарь: добавил 'jura' на всякий случай
 const RU_NAMES = { 'kirill': 'Кирилл', 'snezhana': 'Снежана', 'karina': 'Карина', 'german': 'Герман', 'alex': 'Алексей', 'alexey': 'Алексей', 'lilya': 'Лиля', 'lilia': 'Лиля', 'lily': 'Лиля', 'yura': 'Юра', 'yuri': 'Юра', 'yuriy': 'Юра', 'jura': 'Юра', 'pasha': 'Паша', 'pavel': 'Паша', 'egor': 'Егор', 'artem': 'Артём' };
-const AVATAR_MAP = { 'kirill': './avatars/kirill.png', 'snezhana': './avatars/snezhana.png', 'karina': './avatars/karina.png', 'german': './avatars/german.png', 'alex': './avatars/alex.png', 'alexey': './avatars/alex.png', 'lilya': './avatars/lilya.png', 'lilia': './avatars/lilya.png', 'lily': './avatars/lilya.png', 'yura': './avatars/yura.png', 'yuri': './avatars/yura.png', 'yuriy': './avatars/yura.png', 'jura': './avatars/yura.png', 'pasha': './avatars/pasha.png', 'pavel': './avatars/pasha.png', 'egor': './avatars/egor.png', 'artem': './avatars/artem.png' };
+const AVATAR_MAP = { 'kirill': './avatars/kirill.png', 'snezhana': './avatars/snezhana.png', 'karina': './avatars/karina.png', 'german': './avatars/german.png', 'alex': './avatars/alex.png', 'alexey': './avatars/alex.png', 'lilya': './avatars/lilya.png', 'lilia': './avatars/lilya.png', 'lily': './avatars/lilya.png', 'yura': './avatars/yura.png', 'yuri': './avatars/yura.png', 'yuriy': './avatars/yura.png', 'jura': './avatars/yura.png', 'pasha': './avatars/pasha.png', 'pavel': './avatars/pasha.png', 'egor': './avatars/egor.png' };
 const DIRECTOR_INFO = { 'Фриц Ланг': 'Немецкий экспрессионизм, нуар. Классик.', 'Фридрих Вильгельм Мурнау': 'Немецкий экспрессионизм. Изящный визуал.', 'Федерико Феллини': 'Итальянский неореализм, сюрреализм. 4 «Оскара».', 'Андрей Тарковский': 'Поэтическое кино, философский реализм.', 'Стэнли Кубрик': 'Педант, перфекционист. Все жанры.', 'Акира Куросава': 'Японская классика, самурайское кино.', 'Альфред Хичкок': 'Король саспенса.', 'Чарли Чаплин': 'Немая комедия, трагикомедия.', 'Билли Уайлдер': 'Нуар, комедия, драма. 6 «Оскаров».', 'Кристофер Нолан': 'Блокбастеры, нелинейность.', 'Квентин Тарантино': 'Постмодернизм, криминал.', 'Жан-Люк Годар': 'Французская новая волна.', 'Ингмар Бергман': 'Скандинавская драма, экзистенциализм.' };
 
 function getRuName(u) { if (!u) return 'Гость'; const l = u.split('@')[0].toLowerCase(); return RU_NAMES[l] || l.charAt(0).toUpperCase() + l.slice(1); }
@@ -448,25 +450,240 @@ async function saveCustomDirector() {
     renderHome();
 }
 
+// --- ЗВУК КОЛЕСА (Web Audio API, без файлов) ---
+let audioCtx = null;
+let tickInterval = null;
+
+function playSpinSound() {
+    try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        stopSpinSound();
+        let speed = 0.06;
+        function tick() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = 800 + Math.random() * 200;
+            osc.type = 'square';
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.06);
+            speed = Math.max(0.02, speed * 0.985);
+            tickInterval = setTimeout(tick, speed * 1000);
+        }
+        tick();
+    } catch (e) { console.error(e); }
+}
+
+function stopSpinSound() {
+    if (tickInterval) { clearTimeout(tickInterval); tickInterval = null; }
+}
+
+// --- КОЛЕСО ---
 function drawWheel() {
-    const canvas = document.getElementById('wheel'); const ctx = canvas.getContext('2d');
-    const centerX = canvas.width / 2; const centerY = canvas.height / 2; const radius = Math.min(centerX, centerY) - 10;
+    const canvas = document.getElementById('wheel');
+    const ctx = canvas.getContext('2d');
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const baseRadius = Math.min(centerX, centerY) - 20;
+
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const usedDirectors = appData.sessions.map(s => s.director_id);
+
+    const usedDirectors = appData.sessions.map(s => s.director_id).filter(Boolean);
     const bookedDirectors = appData.directors.filter(d => d.booked_by !== null && !usedDirectors.includes(d.id));
-    if (bookedDirectors.length === 0) { ctx.fillStyle = '#e5e5e5'; ctx.beginPath(); ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#999'; ctx.font = '14px Inter'; ctx.textAlign = 'center'; ctx.fillText('Нет броней', centerX, centerY); return; }
+
+    // Фон-«шестерёнка» (зубчатый край) — рисуем всегда, даже если броней нет
+    drawGearEdge(ctx, centerX, centerY, baseRadius + 8, 24, 8);
+
+    if (bookedDirectors.length === 0) {
+        ctx.fillStyle = '#e5e5e5';
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, baseRadius, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.fillStyle = '#999';
+        ctx.font = '14px Inter';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Нет броней', centerX, centerY);
+        return;
+    }
+
     const sliceAngle = (2 * Math.PI) / bookedDirectors.length;
     const colors = ['#6366f1', '#8b5cf6', '#ec4899', '#f43f5e', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#a855f7'];
+
+    // Небольшое «дрожание» во время спина для угара
+    const wobble = isSpinning ? (Math.random() - 0.5) * 0.02 : 0;
+
     bookedDirectors.forEach((dir, index) => {
-        const startAngle = index * sliceAngle + wheelRotation; const endAngle = startAngle + sliceAngle;
-        ctx.beginPath(); ctx.moveTo(centerX, centerY); ctx.arc(centerX, centerY, radius, startAngle, endAngle);
-        const color = colors[index % colors.length]; ctx.fillStyle = color; ctx.fill(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.stroke();
-        ctx.save(); ctx.translate(centerX, centerY); ctx.rotate(startAngle + sliceAngle / 2); ctx.textAlign = 'right';
-        const isLightColor = ['#eab308', '#22c55e', '#06b6d4'].includes(color); ctx.fillStyle = isLightColor ? '#1a1a1a' : '#ffffff';
-        ctx.font = 'bold 16px Inter'; let displayName = dir.name; if (displayName.length > 15) displayName = displayName.substring(0, 13) + '...'; ctx.fillText(displayName, radius - 25, 6); ctx.restore();
+        const startAngle = index * sliceAngle + wheelRotation + wobble;
+        const endAngle = startAngle + sliceAngle;
+
+        // Сектор
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.arc(centerX, centerY, baseRadius, startAngle, endAngle);
+        ctx.closePath();
+        const color = colors[index % colors.length];
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Текст
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.rotate(startAngle + sliceAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        const isLightColor = ['#eab308', '#22c55e', '#06b6d4'].includes(color);
+        ctx.fillStyle = isLightColor ? '#1a1a1a' : '#ffffff';
+        ctx.font = 'bold 16px Inter';
+        let displayName = dir.name;
+        if (displayName.length > 15) displayName = displayName.substring(0, 13) + '...';
+        ctx.fillText(displayName, baseRadius - 25, 6);
+        ctx.restore();
     });
-    ctx.beginPath(); ctx.arc(centerX, centerY, 40, 0, 2 * Math.PI); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 3; ctx.stroke();
-    ctx.fillStyle = '#1a1a1a'; ctx.font = 'bold 24px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🎲', centerX, centerY);
+
+    // Лампочки по краю (мигают во время спина)
+    drawEdgeLights(ctx, centerX, centerY, baseRadius + 4, bookedDirectors.length);
+
+    // Центральный кружок
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, 40, 0, 2 * Math.PI);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.strokeStyle = '#1a1a1a';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = '#1a1a1a';
+    ctx.font = 'bold 24px Inter';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🎲', centerX, centerY);
+}
+
+// Зубчатый край (шестерёнка)
+function drawGearEdge(ctx, cx, cy, radius, teeth, toothDepth) {
+    ctx.beginPath();
+    const totalSteps = teeth * 2;
+    for (let i = 0; i <= totalSteps; i++) {
+        const angle = (i / totalSteps) * 2 * Math.PI;
+        const r = radius + (i % 2 === 0 ? toothDepth : 0);
+        const x = cx + Math.cos(angle) * r;
+        const y = cy + Math.sin(angle) * r;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = '#1a1a1a';
+    ctx.fill();
+}
+
+// Мигающие лампочки по краю
+function drawEdgeLights(ctx, cx, cy, radius, count) {
+    const lights = Math.max(count * 2, 8);
+    for (let i = 0; i < lights; i++) {
+        const angle = (i / lights) * 2 * Math.PI;
+        const x = cx + Math.cos(angle) * radius;
+        const y = cy + Math.sin(angle) * radius;
+        const blink = isSpinning
+            ? (Math.sin(lightPhase + i * 0.8) + 1) / 2
+            : 0.7;
+        ctx.beginPath();
+        ctx.arc(x, y, 3, 0, 2 * Math.PI);
+        ctx.fillStyle = `rgba(255, 215, 0, ${0.3 + blink * 0.7})`;
+        ctx.fill();
+    }
+    if (isSpinning) lightPhase += 0.15;
+}
+
+let isSpinningLoop = false;
+
+async function spinWheel() {
+    if (currentUser.role !== 'admin') return;
+    if (isSpinning) return;
+
+    const usedDirectors = appData.sessions.map(s => s.director_id).filter(Boolean);
+    const bookedDirectors = appData.directors.filter(d => d.booked_by !== null && !usedDirectors.includes(d.id));
+    if (bookedDirectors.length === 0) return alert('Нет забронированных!');
+
+    isSpinning = true;
+    const spinBtn = document.getElementById('spin-btn');
+    spinBtn.disabled = true;
+    spinBtn.innerText = 'Крутим...';
+    document.getElementById('spin-result').classList.add('hidden');
+
+    // Запускаем музыку
+    playSpinSound();
+
+    // Выбираем победителя ЗАРАНЕЕ — чтобы анимация точно остановилась на нём
+    const winnerIndex = Math.floor(Math.random() * bookedDirectors.length);
+    const winner = bookedDirectors[winnerIndex];
+
+    // Целевой угол: центр сектора победителя должен оказаться под указателем (сверху = -90°)
+    const sliceAngle = (2 * Math.PI) / bookedDirectors.length;
+    const targetRotation = -Math.PI / 2 - (winnerIndex * sliceAngle + sliceAngle / 2);
+
+    // Сколько оборотов накрутить (10 сек, ~6 полных оборотов)
+    const extraTurns = 6 * 2 * Math.PI;
+    const startRotation = wheelRotation;
+
+    // Приводим финальный угол к «больше стартового + extraTurns»
+    let finalRotation = targetRotation + extraTurns;
+    while (finalRotation < startRotation + extraTurns) finalRotation += 2 * Math.PI;
+
+    const duration = 10000; // 10 секунд
+    const startTime = performance.now();
+
+    function easeOutQuint(t) {
+        return 1 - Math.pow(1 - t, 5);
+    }
+
+    function animate(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(elapsed / duration, 1);
+        wheelRotation = startRotation + (finalRotation - startRotation) * easeOutQuint(t);
+        drawWheel();
+
+        if (t < 1) {
+            requestAnimationFrame(animate);
+        } else {
+            wheelRotation = finalRotation % (2 * Math.PI);
+            drawWheel();
+            stopSpinSound();
+
+            // Показываем результат
+            document.getElementById('spin-result').classList.remove('hidden');
+            document.getElementById('spin-result').innerHTML = `Выпал: <span class="underline decoration-2 underline-offset-4">${winner.name}</span>`;
+
+            // Создаём сессию
+            sb.from('sessions').insert({
+                director_id: winner.id,
+                date: new Date().toISOString().split('T')[0],
+                film1: '',
+                film2: '',
+                record_link: ''
+            }).then(async () => {
+                await loadData();
+                renderHome();
+                renderHallOfFame();
+                drawWheel();
+            });
+
+            setTimeout(() => {
+                spinBtn.disabled = false;
+                spinBtn.innerText = 'Крутить';
+                document.getElementById('spin-result').classList.add('hidden');
+                isSpinning = false;
+            }, 3000);
+        }
+    }
+
+    requestAnimationFrame(animate);
 }
 
 document.getElementById('wheel').addEventListener('mousemove', (e) => {
@@ -488,30 +705,6 @@ document.getElementById('wheel').addEventListener('mousemove', (e) => {
     tooltip.style.display = 'none';
 });
 document.getElementById('wheel').addEventListener('mouseleave', () => { document.getElementById('wheel-tooltip').style.display = 'none'; });
-
-async function spinWheel() {
-    if (currentUser.role !== 'admin') return;
-    const usedDirectors = appData.sessions.map(s => s.director_id);
-    const bookedDirectors = appData.directors.filter(d => d.booked_by !== null && !usedDirectors.includes(d.id));
-    if (bookedDirectors.length === 0) return alert('Нет забронированных!');
-    const spinBtn = document.getElementById('spin-btn'); spinBtn.disabled = true; spinBtn.innerText = 'Крутим...';
-    const randomDeg = Math.floor(Math.random() * 360); const totalRotation = 360 * 5 + randomDeg;
-    wheelRotation = (wheelRotation + totalRotation * (Math.PI / 180)) % (2 * Math.PI);
-    const canvas = document.getElementById('wheel'); canvas.style.transform = `rotate(${totalRotation}deg)`;
-    setTimeout(async () => {
-        let pointerAngle = (-90 * Math.PI / 180) - wheelRotation; if (pointerAngle < 0) pointerAngle += 2 * Math.PI * 10; pointerAngle = pointerAngle % (2 * Math.PI);
-        const sliceAngle = (2 * Math.PI) / bookedDirectors.length; const winner = bookedDirectors[Math.floor(pointerAngle / sliceAngle)];
-        document.getElementById('spin-result').classList.remove('hidden');
-        document.getElementById('spin-result').innerHTML = `Выпал: <span class="underline decoration-2 underline-offset-4">${winner.name}</span>`;
-        await sb.from('sessions').insert({ director_id: winner.id, date: new Date().toISOString().split('T')[0], film1: '', film2: '', record_link: '' });
-        await loadData();
-        setTimeout(() => {
-            canvas.style.transition = 'none'; canvas.style.transform = `rotate(0deg)`; wheelRotation = 0; drawWheel(); renderHome();
-            setTimeout(() => canvas.style.transition = 'transform 4s cubic-bezier(0.2, 0.8, 0.2, 1)', 50);
-            spinBtn.disabled = false; spinBtn.innerText = 'Крутить'; document.getElementById('spin-result').classList.add('hidden');
-        }, 3000);
-    }, 4000);
-}
 
 async function init() {
     document.getElementById('loading-screen').classList.add('hidden');
